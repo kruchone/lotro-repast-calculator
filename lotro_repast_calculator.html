@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOTRO Repast Calculator</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: Arial, sans-serif; background: #f5f5f3; color: #1a1a1a; margin: 0; padding: 1.5rem; }
+.wrap { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 20px; font-weight: 500; margin: 0 0 1.5rem; }
+.top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.top label { font-size: 14px; color: #555; }
+input[type=number] { width: 72px; padding: 6px 8px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; color: #1a1a1a; background: #fff; }
+select { padding: 5px 8px; border: 1px solid #ccc; border-radius: 8px; font-size: 13px; background: #fff; color: #1a1a1a; }
+.btn { background: none; border: 1px solid #bbb; border-radius: 8px; padding: 5px 13px; font-size: 13px; color: #555; cursor: pointer; }
+.btn:hover { background: #ebebeb; }
+.filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 0.75rem; }
+.filter-row label { font-size: 13px; color: #555; }
+.quick-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.qbtn { background: none; border: 1px solid #bbb; border-radius: 8px; padding: 4px 11px; font-size: 12px; color: #555; cursor: pointer; }
+.qbtn:hover { background: #ebebeb; }
+.recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 7px; margin-bottom: 1rem; }
+.card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 9px 13px; cursor: pointer; }
+.card:hover { border-color: #aaa; }
+.card.sel { border: 2px solid #378ADD; background: #E6F1FB; }
+.card.sel .cn { color: #0C447C; }
+.cn { font-size: 13px; font-weight: 500; color: #1a1a1a; }
+.cm { font-size: 11px; color: #666; margin-top: 3px; display: flex; gap: 5px; align-items: center; }
+.badge { display: inline-block; padding: 1px 6px; border-radius: 8px; font-size: 11px; font-weight: 500; }
+.b-repast { background: #EAF3DE; color: #3B6D11; }
+.b-tea    { background: #FAEEDA; color: #854F0B; }
+.b-coffee { background: #FAECE7; color: #993C1D; }
+.b-week   { background: #ebebeb; color: #555; border: 1px solid #ddd; }
+.sel-note { font-size: 13px; color: #666; min-height: 1.4em; margin-bottom: 0.75rem; }
+.divider { border: none; border-top: 1px solid #e0e0e0; margin: 1rem 0; }
+
+.empty { font-size: 14px; color: #666; padding: 0.875rem 1rem; background: #ebebeb; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 1.25rem; }
+th { text-align: left; padding: 6px 10px; font-size: 12px; font-weight: 500; color: #666; border-bottom: 1px solid #e0e0e0; }
+td { padding: 7px 10px; border-bottom: 1px solid #e0e0e0; color: #1a1a1a; }
+tr:last-child td { border-bottom: none; }
+.qv { font-weight: 500; color: #185FA5; }
+.sub-hdr { font-size: 12px; font-weight: 500; color: #666; text-transform: uppercase; letter-spacing: 0.04em; margin: 1rem 0 0.5rem; }
+.results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+.sec-title { font-size: 15px; font-weight: 500; color: #1a1a1a; margin: 0; }
+.sort-toggle { display: flex; gap: 0; border: 1px solid #bbb; border-radius: 8px; overflow: hidden; }
+.sort-btn { background: none; border: none; padding: 4px 12px; font-size: 12px; color: #555; cursor: pointer; }
+.sort-btn:first-child { border-right: 1px solid #bbb; }
+.sort-btn.active { background: #ebebeb; color: #1a1a1a; font-weight: 500; }
+.sort-btn:hover:not(.active) { background: #ebebeb; }
+th { cursor: pointer; user-select: none; }
+th:hover { color: #1a1a1a; }
+th.sorted { color: #1a1a1a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>LOTRO Repast &amp; Beverage Calculator</h1>
+
+<div class="top">
+  <label>Weeks</label>
+  <input type="number" id="weeks" value="1" min="1" max="9999" />
+  <button class="btn" onclick="clearAll()">Clear selection</button>
+</div>
+
+<div class="quick-row">
+  <span style="font-size:13px;color:#555;align-self:center">Quick select:</span>
+  <button class="qbtn" onclick="selectGroup('all')">All</button>
+  <button class="qbtn" onclick="selectGroup('Repast')">All Repasts</button>
+  <button class="qbtn" onclick="selectGroup('beverage')">All Beverages</button>
+  <button class="qbtn" onclick="selectGroup('Tea')">All Tea</button>
+  <button class="qbtn" onclick="selectGroup('Coffee')">All Coffee</button>
+</div>
+
+<div class="filter-row">
+  <label>Category:</label>
+  <select id="catFilter" onchange="renderCards()">
+    <option value="">All</option>
+    <option value="Repast">Repasts</option>
+    <option value="Tea">Tea</option>
+    <option value="Coffee">Coffee</option>
+  </select>
+  <label>Size / tier:</label>
+  <select id="sizeFilter" onchange="renderCards()">
+    <option value="">All</option>
+    <option value="Large">Large</option>
+    <option value="Medium">Medium</option>
+    <option value="Small">Small</option>
+    <option value="Cup">Cup</option>
+  </select>
+</div>
+
+<div id="grid" class="recipe-grid"></div>
+<div id="note" class="sel-note"></div>
+<hr class="divider">
+<div id="results"></div>
+</div>
+
+<script>
+const REPAST_SHEET = [
+  ["Large Eastemnet Repast",3,"Bowl of Duck Stock",1,0,0,1],
+  ["Large Eastemnet Repast",3,"Uncooked Duck Breast",0,1,0,1],
+  ["Large Eastemnet Repast",1,"Bowl of Mashed Turnips",1,0,0,1],
+  ["Large Eastemnet Repast",1,"Pinch of Pepper",0,1,0,1],
+  ["Large Eastemnet Repast",1,"Bunch of Leeks",0,0,1,1],
+  ["Medium Eastemnet Repast",2,"Cup of Rye Flour",1,0,0,2],
+  ["Medium Eastemnet Repast",1,"Jar of Cherry Jam",1,0,0,2],
+  ["Medium Eastemnet Repast",1,"Handful of Mixed Nuts",0,1,0,2],
+  ["Medium Eastemnet Repast",1,"Lump of Butter",0,1,0,2],
+  ["Small Eastemnet Repast",2,"Bowl of Stewed Turnips",1,0,0,6],
+  ["Small Eastemnet Repast",2,"Pinch of Pepper",0,1,0,6],
+  ["Small Eastemnet Repast",1,"Lump of Butter",0,1,0,6],
+  ["Large Westfold Repast",3,"Bowl of Leek Stock",1,0,0,1],
+  ["Large Westfold Repast",3,"Cup of Bread-crumbs",1,0,0,1],
+  ["Large Westfold Repast",1,"Loaf of Black Barley Bread",1,0,0,1],
+  ["Large Westfold Repast",1,"Oxtail",0,1,0,1],
+  ["Large Westfold Repast",1,"Large Bottle of Milk",0,1,0,1],
+  ["Medium Westfold Repast",2,"Loaf of Black Barley Bread",1,0,0,2],
+  ["Medium Westfold Repast",2,"Cup of Black Barley Flour",1,0,0,2],
+  ["Medium Westfold Repast",1,"Baking Seed",0,1,0,2],
+  ["Medium Westfold Repast",1,"Lump of Butter",0,1,0,2],
+  ["Medium Westfold Repast",1,"Chicken Egg",0,1,0,2],
+  ["Small Westfold Repast",1,"Cup of Oatmeal",1,0,0,6],
+  ["Small Westfold Repast",1,"Cup of Black Barley Flour",1,0,0,6],
+  ["Small Westfold Repast",1,"Piece of Goat Cheese",0,1,0,6],
+  ["Small Westfold Repast",1,"Large Bottle of Milk",0,1,0,6],
+  ["Small Westfold Repast",1,"Chicken Egg",0,1,0,6],
+  ["Large Supreme Repast",3,"Jar of Mint Sauce",1,0,0,1],
+  ["Large Supreme Repast",2,"Spiced Potato",1,0,0,1],
+  ["Large Supreme Repast",2,"Pork Shanks",0,1,0,1],
+  ["Large Supreme Repast",2,"Pinch of Mixed Spice",0,1,0,1],
+  ["Large Supreme Repast",2,"Pinch of Mixed Herb",0,1,0,1],
+  ["Medium Supreme Repast",1,"Ball of Dough",1,0,0,2],
+  ["Medium Supreme Repast",1,"Jar of Blackberry Jam",1,0,0,2],
+  ["Medium Supreme Repast",1,"Large Bottle of Milk",0,1,0,2],
+  ["Medium Supreme Repast",1,"Cup of Fresh Cream",0,1,0,2],
+  ["Medium Supreme Repast",1,"Lump of Butter",0,1,0,2],
+  ["Small Supreme Repast",1,"Bowl of Mashed Royal Taters",1,0,0,6],
+  ["Small Supreme Repast",1,"Head of Cauliflower",0,0,1,6],
+  ["Small Supreme Repast",1,"Cut of Beef",0,1,0,6],
+  ["Small Supreme Repast",1,"Pinch of Mixed Herb",0,1,0,6],
+  ["Large Master Repast",3,"Pie Crust",1,0,0,1],
+  ["Large Master Repast",3,"Blackberry Pie Filling",1,0,0,1],
+  ["Large Master Repast",3,"Cup of Tasty Frosting",1,0,0,1],
+  ["Large Master Repast",1,"Cup of Fresh Cream",0,1,0,1],
+  ["Large Master Repast",1,"Large Bottle of Milk",0,1,0,1],
+  ["Medium Master Repast",1,"Pie Crust",1,0,0,2],
+  ["Medium Master Repast",1,"Cup of Tasty Frosting",1,0,0,2],
+  ["Medium Master Repast",1,"Cup of Winter Barley Flour",1,0,0,2],
+  ["Medium Master Repast",1,"Stalk of Rhubarb",0,0,1,2],
+  ["Medium Master Repast",1,"Chicken Egg",0,1,0,2],
+  ["Small Master Repast",1,"Cup of Tasty Frosting",1,0,0,6],
+  ["Small Master Repast",2,"Bunch of Blackberries",0,0,1,6],
+  ["Small Master Repast",1,"Cup of Winter Barley Flour",1,0,0,6],
+  ["Small Master Repast",1,"Drop of Fine Clover Honey",0,1,0,6],
+  ["Medium Artisan Repast",2,"Pie Crust",1,0,0,2],
+  ["Medium Artisan Repast",2,"Apple Pie Filling",1,0,0,2],
+  ["Medium Artisan Repast",3,"Bunch of Strawberries",0,0,1,2],
+  ["Small Artisan Repast",1,"Marinated Chicken Cutlet",1,0,0,6],
+  ["Small Artisan Repast",1,"Head of Cauliflower",0,0,1,6],
+  ["Small Artisan Repast",1,"Pouch of Fine Seasonings",0,1,0,6],
+  ["Small Artisan Repast",1,"Bag of Salt",0,1,0,6],
+  ["Medium Expert Repast",2,"Cut of Marinated Beef",1,0,0,2],
+  ["Medium Expert Repast",2,"Tater",0,0,1,2],
+  ["Medium Expert Repast",2,"Yellow Onion",0,0,1,2],
+  ["Medium Expert Repast",1,"Lump of Butter",0,1,0,2],
+  ["Small Expert Repast",1,"Bowl of Hearty Stock",1,0,0,6],
+  ["Small Expert Repast",1,"Yellow Onion",0,0,1,6],
+  ["Small Expert Repast",1,"Cut of Beef",0,1,0,6],
+  ["Small Expert Repast",1,"Scoop of Lard",0,1,0,6],
+];
+
+const TEA_COFFEE_SHEET = [
+  ["Cup of Black Tea",10,"Bundle of Tea Leaves",0,0,1,1],
+  ["Cup of Black Tea",2,"Perfect Tea Leaf",0,0,1,1],
+  ["Cup of Black Tea",1,"Bottle of Water",0,1,0,1],
+  ["Cup of Green Tea",6,"Bundle of Tea Leaves",0,0,1,2],
+  ["Cup of Green Tea",1,"Fine Tea Leaf",0,0,1,2],
+  ["Cup of Green Tea",1,"Bottle of Water",0,1,0,2],
+  ["Cup of White Tea",3,"Bundle of Tea Leaves",0,0,1,6],
+  ["Cup of White Tea",1,"Young Tea Leaf",0,0,1,6],
+  ["Cup of White Tea",1,"Bottle of Water",0,1,0,6],
+  ["Cup of Westfold Bold Coffee",3,"Peabody Coffee Beans",0,0,1,1],
+  ["Cup of Westfold Bold Coffee",1,"Bag of Roasted Coffee Grounds",0,0,1,1],
+  ["Cup of Westfold Bold Coffee",1,"Bottle of Water",0,1,0,1],
+  ["Cup of Westfold Bold Coffee",1,"Large Clay Pot",0,1,0,1],
+  ["Cup of Westfold Medium Coffee",3,"Peabody Coffee Beans",0,0,1,2],
+  ["Cup of Westfold Medium Coffee",1,"Bag of Roasted Coffee Grounds",0,0,1,2],
+  ["Cup of Westfold Medium Coffee",1,"Bottle of Water",0,1,0,2],
+  ["Cup of Westfold Medium Coffee",1,"Large Clay Pot",0,1,0,2],
+  ["Cup of Westfold Mild Coffee",1,"Peabody Coffee Beans",0,0,1,6],
+  ["Cup of Westfold Mild Coffee",1,"Bag of Roasted Coffee Grounds",0,0,1,6],
+  ["Cup of Westfold Mild Coffee",1,"Bottle of Water",0,1,0,6],
+  ["Cup of Westfold Mild Coffee",1,"Large Clay Pot",0,1,0,6],
+  ["Cup of Bold Riddermark Coffee",3,"Riddermark Coffee Beans",0,0,1,1],
+  ["Cup of Bold Riddermark Coffee",1,"Bag of Eastemnet Coffee Grounds",0,0,1,1],
+  ["Cup of Bold Riddermark Coffee",1,"Bottle of Water",0,1,0,1],
+  ["Cup of Bold Riddermark Coffee",1,"Large Clay Pot",0,1,0,1],
+  ["Cup of Medium Riddermark Coffee",3,"Riddermark Coffee Beans",0,0,1,2],
+  ["Cup of Medium Riddermark Coffee",1,"Bag of Eastemnet Coffee Grounds",0,0,1,2],
+  ["Cup of Medium Riddermark Coffee",1,"Bottle of Water",0,1,0,2],
+  ["Cup of Medium Riddermark Coffee",1,"Large Clay Pot",0,1,0,2],
+  ["Cup of Mild Riddermark Coffee",1,"Riddermark Coffee Beans",0,0,1,6],
+  ["Cup of Mild Riddermark Coffee",1,"Bag of Eastemnet Coffee Grounds",0,0,1,6],
+  ["Cup of Mild Riddermark Coffee",1,"Bottle of Water",0,1,0,6],
+  ["Cup of Mild Riddermark Coffee",1,"Large Clay Pot",0,1,0,6],
+];
+
+const RECIPES_SHEET = [
+  ["Bowl of Duck Stock","Uncooked Duck Breast",2,0,1,0],
+  ["Bowl of Duck Stock","Bottle of Water",1,0,1,0],
+  ["Bowl of Duck Stock","Bunch of Turnips",1,0,0,1],
+  ["Bowl of Mashed Turnips","Bowl of Stewed Turnips",2,1,0,0],
+  ["Bowl of Mashed Turnips","Large Bottle of Milk",1,0,1,0],
+  ["Bowl of Mashed Turnips","Lump of Butter",1,0,1,0],
+  ["Cup of Rye Flour","Bunch of Rye Berries",2,0,0,1],
+  ["Jar of Cherry Jam","Bunch of Cherries",2,0,0,1],
+  ["Jar of Cherry Jam","Cup of Apple Juice",1,0,1,0],
+  ["Jar of Cherry Jam","Drop of Fine Clover Honey",1,0,1,0],
+  ["Bowl of Stewed Turnips","Bunch of Turnips",2,0,0,1],
+  ["Bowl of Stewed Turnips","Bottle of Water",1,0,1,0],
+  ["Bowl of Stewed Turnips","Bag of Salt",1,0,1,0],
+  ["Bowl of Leek Stock","Bunch of Leeks",2,0,0,1],
+  ["Bowl of Leek Stock","Golden Shire Tater",1,0,0,1],
+  ["Bowl of Leek Stock","Bottle of Water",1,0,1,0],
+  ["Cup of Bread-crumbs","Loaf of Black Barley Bread",1,1,0,0],
+  ["Loaf of Black Barley Bread","Cup of Black Barley Flour",2,1,0,0],
+  ["Loaf of Black Barley Bread","Drop of Fine Clover Honey",1,0,1,0],
+  ["Loaf of Black Barley Bread","Chicken Egg",1,0,1,0],
+  ["Cup of Black Barley Flour","Bundle of Black Barley",2,0,0,1],
+  ["Cup of Oatmeal","Bundle of Black Barley",2,0,0,1],
+  ["Jar of Mint Sauce","Bundle of Mint Leaves",2,0,0,1],
+  ["Jar of Mint Sauce","Bottle of Vinegar",1,0,1,0],
+  ["Jar of Mint Sauce","Pinch of Mixed Spice",1,0,1,0],
+  ["Spiced Potato","Tater",2,0,0,1],
+  ["Spiced Potato","Pinch of Shire Seasoning",1,0,1,0],
+  ["Ball of Dough","Cup of Winter Barley Flour",2,1,0,0],
+  ["Ball of Dough","Bottle of Water",1,0,1,0],
+  ["Jar of Blackberry Jam","Bunch of Blackberries",2,0,0,1],
+  ["Jar of Blackberry Jam","Bottle of Water",1,0,1,0],
+  ["Jar of Blackberry Jam","Pinch of Mixed Spice",1,0,1,0],
+  ["Bowl of Mashed Royal Taters","Royal Tater",2,0,0,1],
+  ["Bowl of Mashed Royal Taters","Bag of Salt",1,0,1,0],
+  ["Bowl of Mashed Royal Taters","Pinch of Mixed Herbs",1,0,1,0],
+  ["Pie Crust","Cup of Spring Barley Flour",2,1,0,0],
+  ["Pie Crust","Chicken Egg",1,0,1,0],
+  ["Blackberry Pie Filling","Bunch of Blackberries",2,0,0,1],
+  ["Blackberry Pie Filling","Drop of Honey",1,0,1,0],
+  ["Cup of Tasty Frosting","Cup of Winter Barley Flour",2,1,0,0],
+  ["Cup of Tasty Frosting","Cup of Fresh Cream",1,0,1,0],
+  ["Cup of Winter Barley Flour","Bundle of Winter Barley",2,0,0,1],
+  ["Apple Pie Filling","Shire Apple",2,0,0,1],
+  ["Apple Pie Filling","Pinch of Cinnamon",1,0,1,0],
+  ["Marinated Chicken Cutlet","Green Onion",1,0,0,1],
+  ["Marinated Chicken Cutlet","Uncooked Chicken",1,0,1,0],
+  ["Marinated Chicken Cutlet","Pouch of Fine Seasonings",1,0,1,0],
+  ["Cut of Marinated Beef","Green Onion",1,0,0,1],
+  ["Cut of Marinated Beef","Cut of Beef",1,0,1,0],
+  ["Cut of Marinated Beef","Bag of Salt",1,0,1,0],
+  ["Bowl of Hearty Stock","Green Onion",1,0,0,1],
+  ["Bowl of Hearty Stock","Lamb Kidney",1,0,1,0],
+  ["Bowl of Hearty Stock","Bottle of Water",1,0,1,0],
+  ["Cup of Spring Barley Flour","Bundle of Spring Barley",2,0,0,1],
+];
+
+const recipeMap = {};
+for (const [recipe, ing, qty, isRec, isVend, isCrop] of RECIPES_SHEET) {
+  if (!recipeMap[recipe]) recipeMap[recipe] = [];
+  recipeMap[recipe].push({ ing, qty, isRecipe:!!isRec, isVendor:!!isVend, isCrop:!!isCrop });
+}
+
+function resolve(name, amount, crops, vendor, visited) {
+  visited = new Set(visited); visited.add(name);
+  const def = recipeMap[name];
+  if (!def) { crops[name] = (crops[name]||0) + amount; return; }
+  for (const row of def) {
+    const n = row.qty * amount;
+    if (row.isCrop)        crops[row.ing]  = (crops[row.ing]||0)  + n;
+    else if (row.isVendor) vendor[row.ing] = (vendor[row.ing]||0) + n;
+    else if (row.isRecipe) resolve(row.ing, n, crops, vendor, visited);
+  }
+}
+
+function buildRecipes() {
+  const map = {};
+  const allRows = [
+    ...REPAST_SHEET.map(r => [...r, "Repast"]),
+    ...TEA_COFFEE_SHEET.map(r => [...r, r[0].toLowerCase().includes("coffee") ? "Coffee" : "Tea"])
+  ];
+  for (const row of allRows) {
+    const name=row[0], timesPerWeek=row[6], cat=row[7];
+    if (!map[name]) map[name] = { name, cat, timesPerWeek, ingredients:[] };
+    map[name].ingredients.push({ ing:row[2], qty:row[1], isRecipe:!!row[3], isVendor:!!row[4], isCrop:!!row[5] });
+  }
+  return Object.values(map);
+}
+
+const ALL_RECIPES = buildRecipes();
+
+function sizeOf(n) {
+  if (n.startsWith("Large"))  return "Large";
+  if (n.startsWith("Medium")) return "Medium";
+  if (n.startsWith("Small"))  return "Small";
+  if (n.startsWith("Cup"))    return "Cup";
+  return "";
+}
+function tierOf(n) {
+  for (const t of ["Expert","Artisan","Master","Supreme","Westfold","Eastemnet","Riddermark"])
+    if (n.includes(t)) return t;
+  return "";
+}
+
+let selected = new Set();
+let sortMode = "qty";
+
+function getWeeks() { return Math.max(1, parseInt(document.getElementById("weeks").value)||1); }
+
+function sortEntries(entries) {
+  if (sortMode === "alpha") return [...entries].sort((a,b) => a[0].localeCompare(b[0]));
+  return [...entries].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0]));
+}
+
+function setSort(mode) { sortMode = mode; renderResults(); }
+
+function computeAll() {
+  const weeks = getWeeks();
+  const allCrops={}, allVendor={}, allIntermed={};
+  for (const id of selected) {
+    const r = ALL_RECIPES.find(x => x.name===id); if (!r) continue;
+    const mult = r.timesPerWeek * weeks;
+    for (const ing of r.ingredients) {
+      const n = ing.qty * mult;
+      if (ing.isCrop)        allCrops[ing.ing]   = (allCrops[ing.ing]||0)   + n;
+      else if (ing.isVendor) allVendor[ing.ing]  = (allVendor[ing.ing]||0)  + n;
+      else if (ing.isRecipe) {
+        allIntermed[ing.ing] = (allIntermed[ing.ing]||0) + n;
+        resolve(ing.ing, n, allCrops, allVendor, new Set());
+      }
+    }
+  }
+  return { allCrops, allVendor, allIntermed };
+}
+
+function wikiLink(item) {
+  const slug = item.replace(/ /g, "_");
+  return `<a href="https://lotro-wiki.com/wiki/Item:${slug}" target="_blank" style="color:inherit;text-decoration:underline;text-decoration-color:#bbb;">${item}</a>`;
+}
+
+function selectGroup(group) {
+  if (group === 'all') {
+    ALL_RECIPES.forEach(r => selected.add(r.name));
+  } else if (group === 'beverage') {
+    ALL_RECIPES.filter(r => r.cat === 'Tea' || r.cat === 'Coffee').forEach(r => selected.add(r.name));
+  } else {
+    ALL_RECIPES.filter(r => r.cat === group).forEach(r => selected.add(r.name));
+  }
+  renderCards();
+}
+
+function makeTable(entries, cls) {
+  const sorted = sortEntries(entries);
+  const qLabel = sortMode === "qty" ? "Qty ▾" : "Qty";
+  const aLabel = sortMode === "alpha" ? "Item ▾" : "Item";
+  let h = `<table><thead><tr>
+    <th class="${sortMode==="alpha"?"sorted":""}" onclick="setSort('alpha')">${aLabel}</th>
+    <th style="text-align:right" class="${sortMode==="qty"?"sorted":""}" onclick="setSort('qty')">${qLabel}</th>
+  </tr></thead><tbody>`;
+  for (const [item,qty] of sorted)
+    h += `<tr><td>${wikiLink(item)}</td><td style="text-align:right" class="${cls}">${qty}</td></tr>`;
+  return h + `</tbody></table>`;
+}
+
+function renderResults() {
+  const el = document.getElementById("results");
+  if (selected.size===0) { el.innerHTML='<div class="empty">Select one or more recipes above to calculate ingredients.</div>'; return; }
+  const {allCrops,allVendor,allIntermed} = computeAll();
+  const crops  = Object.entries(allCrops);
+  const vendor = Object.entries(allVendor);
+  const ints   = Object.entries(allIntermed);
+  let html = `<div class="results-header">
+    <span class="sec-title">Ingredients needed</span>
+    <div class="sort-toggle">
+      <button class="sort-btn ${sortMode==='qty'?'active':''}" onclick="setSort('qty')">By quantity</button>
+      <button class="sort-btn ${sortMode==='alpha'?'active':''}" onclick="setSort('alpha')">A–Z</button>
+    </div>
+  </div>`;
+  if (crops.length)  html += '<div class="sub-hdr">Crops to farm</div>'        + makeTable(crops,  "qv");
+  if (ints.length)   html += '<div class="sub-hdr">Intermediate recipes</div>' + makeTable(ints,   "");
+  if (vendor.length) html += '<div class="sub-hdr">Vendor / drop items</div>'  + makeTable(vendor, "");
+  el.innerHTML = html || '<div class="empty">No ingredients resolved.</div>';
+}
+
+function renderCards() {
+  const catF  = document.getElementById("catFilter").value;
+  const sizeF = document.getElementById("sizeFilter").value;
+  let html = "";
+  for (const r of ALL_RECIPES) {
+    if (catF  && r.cat !== catF) continue;
+    const sz = sizeOf(r.name);
+    if (sizeF && sz !== sizeF) continue;
+    const sel = selected.has(r.name) ? "sel" : "";
+    const badgeCls = r.cat==="Repast" ? "b-repast" : r.cat==="Coffee" ? "b-coffee" : "b-tea";
+    const tier = tierOf(r.name);
+    html += `<div class="card ${sel}" onclick="toggle('${r.name.replace(/'/g,"\\'")}')">
+      <div class="cn">${r.name}</div>
+      <div class="cm">
+        <span class="badge ${badgeCls}">${r.cat}</span>
+        ${tier ? `<span>${tier}</span>` : ""}
+        <span class="badge b-week">x${r.timesPerWeek}/wk</span>
+      </div>
+    </div>`;
+  }
+  document.getElementById("grid").innerHTML = html;
+  document.getElementById("note").textContent = selected.size > 0
+    ? `${selected.size} recipe${selected.size>1?"s":""} selected`
+    : "";
+  renderResults();
+}
+
+function toggle(name) { if(selected.has(name)) selected.delete(name); else selected.add(name); renderCards(); }
+function clearAll() { selected.clear(); renderCards(); }
+document.getElementById("weeks").addEventListener("input", () => renderResults());
+renderCards();
+</script>
+</body>
+</html>
