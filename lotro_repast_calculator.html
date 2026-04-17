@@ -5,58 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LOTRO Repast Calculator</title>
 <style>
-* { box-sizing: border-box; }
-body { font-family: Arial, sans-serif; background: #f5f5f3; color: #1a1a1a; margin: 0; padding: 1.5rem; }
-.wrap { max-width: 900px; margin: 0 auto; }
-h1 { font-size: 20px; font-weight: 500; margin: 0 0 1.5rem; }
-.top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 1.25rem; }
-.top label { font-size: 14px; color: #555; }
-input[type=number] { width: 72px; padding: 6px 8px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; color: #1a1a1a; background: #fff; }
-select { padding: 5px 8px; border: 1px solid #ccc; border-radius: 8px; font-size: 13px; background: #fff; color: #1a1a1a; }
-.btn { background: none; border: 1px solid #bbb; border-radius: 8px; padding: 5px 13px; font-size: 13px; color: #555; cursor: pointer; }
-.btn:hover { background: #ebebeb; }
-.filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 0.75rem; }
-.filter-row label { font-size: 13px; color: #555; }
-.quick-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 0.75rem; }
-.qbtn { background: none; border: 1px solid #bbb; border-radius: 8px; padding: 4px 11px; font-size: 12px; color: #555; cursor: pointer; }
-.qbtn:hover { background: #ebebeb; }
-.recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 7px; margin-bottom: 1rem; }
-.card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 9px 13px; cursor: pointer; }
-.card:hover { border-color: #aaa; }
-.card.sel { border: 2px solid #378ADD; background: #E6F1FB; }
-.card.sel .cn { color: #0C447C; }
-.cn { font-size: 13px; font-weight: 500; color: #1a1a1a; }
-.cm { font-size: 11px; color: #666; margin-top: 3px; display: flex; gap: 5px; align-items: center; }
-.badge { display: inline-block; padding: 1px 6px; border-radius: 8px; font-size: 11px; font-weight: 500; }
-.b-repast { background: #EAF3DE; color: #3B6D11; }
-.b-tea    { background: #FAEEDA; color: #854F0B; }
-.b-coffee { background: #FAECE7; color: #993C1D; }
-.b-week   { background: #ebebeb; color: #555; border: 1px solid #ddd; }
-.sel-note { font-size: 13px; color: #666; min-height: 1.4em; margin-bottom: 0.75rem; }
-.divider { border: none; border-top: 1px solid #e0e0e0; margin: 1rem 0; }
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=IM+Fell+English&display=swap');
 
-.empty { font-size: 14px; color: #666; padding: 0.875rem 1rem; background: #ebebeb; border-radius: 8px; }
+* { box-sizing: border-box; }
+body { font-family: 'IM Fell English', Georgia, serif; background: #f0e6c8; color: #2c1e0f; margin: 0; padding: 1.5rem; }
+.wrap { max-width: 900px; margin: 0 auto; }
+
+h1 { font-family: 'Cinzel', Georgia, serif; font-size: 22px; font-weight: 600; color: #2d4a1e; margin: 0 0 0.35rem; letter-spacing: 0.05em; }
+.header-ornament { color: #b8952a; font-size: 13px; letter-spacing: 0.3em; margin: 0 0 1.5rem; font-family: Georgia, serif; }
+
+.top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.top label { font-size: 14px; color: #5c3d1e; }
+input[type=number] { width: 72px; padding: 6px 8px; border: 1px solid #b8952a; border-radius: 4px; font-size: 14px; color: #2c1e0f; background: #faf4e4; font-family: 'IM Fell English', Georgia, serif; }
+select { padding: 5px 8px; border: 1px solid #b8952a; border-radius: 4px; font-size: 13px; background: #faf4e4; color: #2c1e0f; font-family: 'IM Fell English', Georgia, serif; }
+
+.btn { background: #3a2210; border: 1px solid #b8952a; border-radius: 4px; padding: 5px 14px; font-size: 12px; color: #c9a84c; cursor: pointer; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.04em; box-shadow: 0 2px 4px rgba(0,0,0,0.25), inset 0 1px 0 rgba(200,168,76,0.15); transition: background 0.15s; }
+.btn:hover { background: #4e2e14; }
+
+.filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 0.75rem; }
+.filter-row label { font-size: 13px; color: #5c3d1e; }
+.quick-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.qbtn { background: #3a2210; border: 1px solid #b8952a; border-radius: 4px; padding: 4px 12px; font-size: 11px; color: #c9a84c; cursor: pointer; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.03em; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: background 0.15s; }
+.qbtn:hover { background: #4e2e14; }
+
+.recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 7px; margin-bottom: 1rem; }
+.card { background: #faf4e4; border: 1px solid #d4b483; border-radius: 4px; padding: 9px 13px; cursor: pointer; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.08); transition: border-color 0.15s, background 0.15s; }
+.card:hover { border-color: #b8952a; background: #f5ecce; }
+.card.sel { border: 2px solid #2d4a1e; background: #deebd0; }
+.card.sel .cn { color: #2d4a1e; }
+.cn { font-size: 13px; font-weight: 500; color: #2c1e0f; }
+.cm { font-size: 11px; color: #6b4226; margin-top: 3px; display: flex; gap: 5px; align-items: center; }
+
+.badge { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 10px; font-weight: 500; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.04em; }
+.b-repast { background: #cfe0b0; color: #2d4a1e; border: 1px solid #9aba6a; }
+.b-tea    { background: #f0e0a0; color: #7a5a00; border: 1px solid #d4b840; }
+.b-coffee { background: #d4a870; color: #3d1e08; border: 1px solid #a07040; }
+.b-week   { background: #e8dcc0; color: #6b4226; border: 1px solid #c8b080; }
+
+.sel-note { font-size: 13px; color: #6b4226; min-height: 1.4em; margin-bottom: 0.75rem; font-style: italic; }
+
+.divider { border: none; border-top: 1px solid #c9a84c; margin: 1rem 0; position: relative; }
+.divider::after { content: '◆'; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); background: #f0e6c8; padding: 0 8px; color: #c9a84c; font-size: 11px; }
+
+.empty { font-size: 14px; color: #6b4226; padding: 0.875rem 1rem; background: #e8dcc0; border-radius: 4px; border: 1px solid #c8b080; font-style: italic; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 1.25rem; }
-th { text-align: left; padding: 6px 10px; font-size: 12px; font-weight: 500; color: #666; border-bottom: 1px solid #e0e0e0; }
-td { padding: 7px 10px; border-bottom: 1px solid #e0e0e0; color: #1a1a1a; }
+th { text-align: left; padding: 6px 10px; font-size: 10px; font-weight: 500; color: #5c3d1e; border-bottom: 2px solid #c9a84c; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; user-select: none; }
+th:hover { color: #2c1e0f; }
+th.sorted { color: #2d4a1e; }
+td { padding: 7px 10px; border-bottom: 1px solid #e0d0a8; color: #2c1e0f; }
 tr:last-child td { border-bottom: none; }
-.qv { font-weight: 500; color: #185FA5; }
-.sub-hdr { font-size: 12px; font-weight: 500; color: #666; text-transform: uppercase; letter-spacing: 0.04em; margin: 1rem 0 0.5rem; }
+tr:hover td { background: rgba(184,149,42,0.06); }
+.qv { font-weight: 600; color: #2d4a1e; }
+
+.sub-hdr { font-size: 10px; font-weight: 600; color: #5c3d1e; text-transform: uppercase; letter-spacing: 0.1em; margin: 1rem 0 0.5rem; font-family: 'Cinzel', Georgia, serif; border-bottom: 1px solid #e0d0a8; padding-bottom: 3px; }
 .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
-.sec-title { font-size: 15px; font-weight: 500; color: #1a1a1a; margin: 0; }
-.sort-toggle { display: flex; gap: 0; border: 1px solid #bbb; border-radius: 8px; overflow: hidden; }
-.sort-btn { background: none; border: none; padding: 4px 12px; font-size: 12px; color: #555; cursor: pointer; }
-.sort-btn:first-child { border-right: 1px solid #bbb; }
-.sort-btn.active { background: #ebebeb; color: #1a1a1a; font-weight: 500; }
-.sort-btn:hover:not(.active) { background: #ebebeb; }
-th { cursor: pointer; user-select: none; }
-th:hover { color: #1a1a1a; }
-th.sorted { color: #1a1a1a; }
+.sec-title { font-size: 16px; font-weight: 600; color: #2d4a1e; margin: 0; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.04em; }
+
+.sort-toggle { display: flex; gap: 0; border: 1px solid #b8952a; border-radius: 4px; overflow: hidden; }
+.sort-btn { background: #faf4e4; border: none; padding: 4px 12px; font-size: 11px; color: #6b4226; cursor: pointer; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.03em; }
+.sort-btn:first-child { border-right: 1px solid #b8952a; }
+.sort-btn.active { background: #3a2210; color: #c9a84c; font-weight: 500; }
+.sort-btn:hover:not(.active) { background: #f0e6c8; }
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>LOTRO Repast &amp; Beverage Calculator</h1>
+<div class="header-ornament">&#x2015;&#x2015;&#x2015; &#x25C6; &#x2015;&#x2015;&#x2015;</div>
 
 <div class="top">
   <label>Weeks</label>
@@ -65,7 +80,7 @@ th.sorted { color: #1a1a1a; }
 </div>
 
 <div class="quick-row">
-  <span style="font-size:13px;color:#555;align-self:center">Quick select:</span>
+  <span style="font-size:12px;color:#5c3d1e;align-self:center;font-family:'Cinzel',Georgia,serif;letter-spacing:0.04em">Quick select:</span>
   <button class="qbtn" onclick="selectGroup('all')">All</button>
   <button class="qbtn" onclick="selectGroup('Repast')">All Repasts</button>
   <button class="qbtn" onclick="selectGroup('beverage')">All Beverages</button>
@@ -344,7 +359,7 @@ function computeAll() {
 
 function wikiLink(item) {
   const slug = item.replace(/ /g, "_");
-  return `<a href="https://lotro-wiki.com/wiki/Item:${slug}" target="_blank" style="color:inherit;text-decoration:underline;text-decoration-color:#bbb;">${item}</a>`;
+  return `<a href="https://lotro-wiki.com/wiki/Item:${slug}" target="_blank" style="color:#5c3d1e;text-decoration:underline;text-decoration-color:#b8952a;">${item}</a>`;
 }
 
 function selectGroup(group) {
