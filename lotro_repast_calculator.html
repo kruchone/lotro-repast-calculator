@@ -70,7 +70,8 @@ select { padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-
 #grid-section { overflow: hidden; transition: max-height 0.25s ease, opacity 0.2s ease; }
 #grid-section.collapsed { max-height: 0 !important; opacity: 0; }
 .result-section-toggle { display: flex; align-items: center; gap: 7px; margin: 0 0 0.5rem; cursor: pointer; user-select: none; width: 100%; }
-.results-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem 2rem; align-items: start; }
+.results-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 2rem; align-items: start; }
+@media (max-width: 640px) { .results-cols { grid-template-columns: 1fr; } }
 .result-section-label { font-size: 10px; font-weight: 600; color: #5c3d1e; text-transform: uppercase; letter-spacing: 0.1em; font-family: 'Cinzel', Georgia, serif; }
 .result-section-body { overflow: hidden; transition: max-height 0.25s ease, opacity 0.2s ease; }
 .result-section-body.collapsed { max-height: 0 !important; opacity: 0; }
@@ -360,6 +361,21 @@ function resolve(name, amount, crops, vendor, visited) {
   }
 }
 
+function resolveWithSums(name, amount, crops, vendor, intermed, visited) {
+  visited = new Set(visited); visited.add(name);
+  const def = recipeMap[name];
+  if (!def) { crops[name] = (crops[name]||0) + amount; return; }
+  for (const row of def) {
+    const n = row.qty * amount;
+    if (row.isCrop)        crops[row.ing]    = (crops[row.ing]||0)    + n;
+    else if (row.isVendor) vendor[row.ing]   = (vendor[row.ing]||0)   + n;
+    else if (row.isRecipe && !visited.has(row.ing)) {
+      intermed[row.ing] = (intermed[row.ing]||0) + n;
+      resolveWithSums(row.ing, n, crops, vendor, intermed, visited);
+    }
+  }
+}
+
 function buildRecipes() {
   const map = {};
   const allRows = [
@@ -405,6 +421,7 @@ let selected = new Set();
 let sortMode = "qty";
 let checkedItems = new Set();
 let showIntSubs = false;
+let showSums = false;
 let expandedCards = new Set();
 let useCycles = false;
 
@@ -440,6 +457,11 @@ function toggleIntSubs() {
   renderResults();
 }
 
+function toggleSums() {
+  showSums = !showSums;
+  renderResults();
+}
+
 function getWeeks() { return Math.max(1, parseInt(document.getElementById("weeks").value)||1); }
 
 function sortEntries(entries) {
@@ -462,7 +484,8 @@ function computeAll() {
       else if (ing.isVendor) allVendor[ing.ing]  = (allVendor[ing.ing]||0)  + n;
       else if (ing.isRecipe) {
         allIntermed[ing.ing] = (allIntermed[ing.ing]||0) + n;
-        resolve(ing.ing, n, allCrops, allVendor, new Set());
+        if (showSums) resolveWithSums(ing.ing, n, allCrops, allVendor, allIntermed, new Set([ing.ing]));
+        else          resolve(ing.ing, n, allCrops, allVendor, new Set());
       }
     }
   }
@@ -619,9 +642,11 @@ function renderResults() {
     </div>
   </div>`;
   let cols = '';
-  const intBtn = `<button class="sub-ing-btn${showIntSubs?' active':''}" onclick="event.stopPropagation();toggleIntSubs()">ingredients</button>`;
+  const sumsBtn = `<button class="sub-ing-btn${showSums?' active':''}" onclick="event.stopPropagation();toggleSums()">sums</button>`;
+  const intBtn  = `<button class="sub-ing-btn${showIntSubs?' active':''}" onclick="event.stopPropagation();toggleIntSubs()">ingredients</button>`;
+  const intExtra = sumsBtn + intBtn;
   if (crops.length)  cols += `<div>${sectionHTML('crop', 'Crops to farm',        makeTable(crops,  "qv", "crop"))}</div>`;
-  if (ints.length)   cols += `<div>${sectionHTML('int',  'Intermediate recipes', makeTable(ints,   "",   "int", showIntSubs), intBtn)}</div>`;
+  if (ints.length)   cols += `<div>${sectionHTML('int',  'Intermediate recipes', makeTable(ints, "", "int", showIntSubs), intExtra)}</div>`;
   if (vendor.length) cols += `<div>${sectionHTML('vnd',  'Vendor / drop items',  makeTable(vendor, "",   "vnd"))}</div>`;
   html += cols ? `<div class="results-cols">${cols}</div>` : '<div class="empty">No ingredients resolved.</div>';
   el.innerHTML = html;
