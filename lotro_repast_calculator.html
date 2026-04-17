@@ -21,7 +21,8 @@ h1 { font-family: 'Cinzel', Georgia, serif; font-size: 22px; font-weight: 600; c
 @media (max-width: 666px) { .intro-icon { width: 50px; height: 50px; object-fit: contain; } }
 
 .controls-panel { background: #e8d9b0; border: 1px solid #c9a84c; border-radius: 6px; padding: 1rem 1.25rem; margin: 0 auto 1.25rem; display: flex; flex-direction: column; gap: 0.85rem; max-width: 570px; }
-.controls-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
+.controls-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: normal; }
+.ctrl-spacer { flex: 1; }
 .ctrl-group { display: flex; flex-direction: column; gap: 5px; }
 .ctrl-group label { font-size: 11px; font-weight: 600; color: #5c3d1e; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.07em; text-transform: uppercase; }
 input[type=number] { width: 80px; padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-size: 15px; color: #2c1e0f; background: #faf4e4; font-family: 'IM Fell English', Georgia, serif; }
@@ -101,9 +102,9 @@ tr.row-done td a { text-decoration: line-through; text-decoration-color: #b8952a
 .sub-ing-item.row-done { opacity: 0.38; text-decoration: line-through; text-decoration-color: #b8952a; }
 .row-cb { width: 28px; padding-right: 0; }
 input[type=checkbox] { accent-color: #2d4a1e; width: 14px; height: 14px; cursor: pointer; vertical-align: middle; }
-.ctrl-group-cycles { flex-direction: row; align-items: center; gap: 6px; }
-.ctrl-group-cycles label { margin: 0; font-size: 13px; }
-.ctrl-group-cycles input[type=checkbox] { width: 16px; height: 16px; }
+.cycles-toggle { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 10px; opacity: 0.75; vertical-align: middle; }
+.cycles-toggle input[type=checkbox] { width: 12px; height: 12px; }
+.cycles-label { font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.04em; }
 .qv { font-weight: 600; color: #2d4a1e; }
 
 .sub-hdr { font-size: 10px; font-weight: 600; color: #5c3d1e; text-transform: uppercase; letter-spacing: 0.1em; margin: 1rem 0 0.5rem; font-family: 'Cinzel', Georgia, serif; border-bottom: 1px solid #e0d0a8; padding-bottom: 3px; }
@@ -115,6 +116,7 @@ input[type=checkbox] { accent-color: #2d4a1e; width: 14px; height: 14px; cursor:
 .sort-btn:first-child { border-right: 1px solid #b8952a; }
 .sort-btn.active { background: #3a2210; color: #c9a84c; font-weight: 500; }
 .sort-btn:hover:not(.active) { background: #f0e6c8; }
+#weeks { font-size: 21px; font-weight: 600; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.04em; }
 </style>
 </head>
 <body>
@@ -132,15 +134,12 @@ input[type=checkbox] { accent-color: #2d4a1e; width: 14px; height: 14px; cursor:
 <div class="controls-panel">
   <div class="controls-row">
     <div class="ctrl-group">
-      <label for="weeks" id="weeks-label">Weeks</label>
+      <label for="weeks" id="weeks-label"><span id="weeks-label-text">Weeks</span> <span class="cycles-toggle"><input type="checkbox" id="cyclesMode" onchange="toggleCycles()" /><span class="cycles-label">Cycles</span></span></label>
       <input type="number" id="weeks" value="1" min="1" max="9999" />
     </div>
-    <div class="ctrl-group ctrl-group-cycles">
-      <label for="cyclesMode">Cycles</label>
-      <input type="checkbox" id="cyclesMode" onchange="toggleCycles()" />
-    </div>
+    <div class="ctrl-spacer"></div>
     <div class="ctrl-group">
-      <label for="catFilter">Category</label>
+      <label for="catFilter">Filter: Category</label>
       <select id="catFilter" onchange="renderCards()">
         <option value="">All</option>
         <option value="Repast">Repasts</option>
@@ -149,7 +148,7 @@ input[type=checkbox] { accent-color: #2d4a1e; width: 14px; height: 14px; cursor:
       </select>
     </div>
     <div class="ctrl-group">
-      <label for="sizeFilter">Size / Tier</label>
+      <label for="sizeFilter">Filter: Size</label>
       <select id="sizeFilter" onchange="renderCards()">
         <option value="">All</option>
         <option value="Large">Large</option>
@@ -418,7 +417,7 @@ function cycleTimesOf(tpw) {
 
 function toggleCycles() {
   useCycles = document.getElementById("cyclesMode").checked;
-  document.getElementById("weeks-label").textContent = useCycles ? "Cycles" : "Weeks";
+  document.getElementById("weeks-label-text").textContent = useCycles ? "21 Day Cycles" : "Weeks";
   renderCards();
   renderResults();
 }
