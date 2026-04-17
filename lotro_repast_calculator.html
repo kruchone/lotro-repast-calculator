@@ -14,12 +14,13 @@ body { font-family: 'IM Fell English', Georgia, serif; background: #f0e6c8; colo
 h1 { font-family: 'Cinzel', Georgia, serif; font-size: 22px; font-weight: 600; color: #2d4a1e; margin: 0 0 0.35rem; letter-spacing: 0.05em; }
 .header-ornament { color: #b8952a; font-size: 13px; letter-spacing: 0.3em; margin: 0 0 0.75rem; font-family: Georgia, serif; }
 .intro-row { display: flex; align-items: center; gap: 1.25rem; margin: 0 0 1.25rem; flex-wrap: wrap; }
-@media (max-width: 480px) { .intro-row { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 666px) { .intro-row { flex-direction: column-reverse; align-items: flex-start; } }
 .intro { font-size: 14px; color: #5c3d1e; line-height: 1.7; margin: 0; flex: 1; }
 .intro-icons { display: flex; gap: 0.5rem; flex-shrink: 0; }
 .intro-icon { width: 80px; height: 80px; object-fit: contain; }
+@media (max-width: 666px) { .intro-icon { width: 50px; height: 50px; object-fit: contain; } }
 
-.controls-panel { background: #e8d9b0; border: 1px solid #c9a84c; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem; }
+.controls-panel { background: #e8d9b0; border: 1px solid #c9a84c; border-radius: 6px; padding: 1rem 1.25rem; margin: 0 auto 1.25rem; display: flex; flex-direction: column; gap: 0.85rem; max-width: 570px; }
 .controls-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
 .ctrl-group { display: flex; flex-direction: column; gap: 5px; }
 .ctrl-group label { font-size: 11px; font-weight: 600; color: #5c3d1e; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.07em; text-transform: uppercase; }
@@ -46,6 +47,14 @@ select { padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-
 .card.sel .cn { color: #2d4a1e; }
 .cn { font-size: 13px; font-weight: 500; color: #2c1e0f; }
 .cm { font-size: 11px; color: #6b4226; margin-top: 3px; display: flex; gap: 5px; align-items: center; }
+.card-ing-btn { margin-top: 7px; background: none; border: none; padding: 0; font-size: 10px; font-family: 'Cinzel', Georgia, serif; color: #b8952a; cursor: pointer; letter-spacing: 0.04em; display: flex; align-items: center; gap: 3px; }
+.card-ing-btn:hover { color: #2d4a1e; }
+.card-ing-btn .arrow { display: inline-block; transition: transform 0.15s; font-size: 9px; }
+.card-ing-btn .arrow.open { transform: rotate(90deg); }
+.card-ing-list { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(180,140,70,0.3); display: flex; flex-direction: column; gap: 2px; }
+.card-ing-item { font-size: 11px; color: #5c3d1e; display: flex; gap: 5px; }
+.card-ing-qty { font-weight: 600; color: #2d4a1e; min-width: 16px; }
+.card-ing-type { font-size: 9px; color: #9a7040; align-self: center; font-family: 'Cinzel', Georgia, serif; margin-left: auto; }
 
 .badge { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 10px; font-weight: 500; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.04em; }
 .b-repast { background: #cfe0b0; color: #2d4a1e; border: 1px solid #9aba6a; }
@@ -142,9 +151,9 @@ input[type=checkbox] { accent-color: #2d4a1e; width: 14px; height: 14px; cursor:
         <option value="Cup">Cup</option>
       </select>
     </div>
-    <button class="btn" onclick="clearAll()">Clear Selection</button>
   </div>
   <div class="controls-quick" id="quick-row"></div>
+  <button class="btn" onclick="clearAll()">Clear Selection</button>
 </div>
 
 <div class="grid-toggle" onclick="toggleGrid()">
@@ -390,6 +399,14 @@ let selected = new Set();
 let sortMode = "qty";
 let checkedItems = new Set();
 let showIntSubs = false;
+let expandedCards = new Set();
+
+function toggleCardIng(name, e) {
+  e.stopPropagation();
+  if (expandedCards.has(name)) expandedCards.delete(name);
+  else expandedCards.add(name);
+  renderCards();
+}
 
 function getSubIngredients(itemName, totalQty) {
   const def = recipeMap[itemName];
@@ -612,12 +629,27 @@ function renderCards() {
       const sel = selected.has(r.name) ? "sel" : "";
       const badgeCls = r.cat==="Repast" ? "b-repast" : r.cat==="Coffee" ? "b-coffee" : "b-tea";
       const badgeGlyph = r.cat==="Repast" ? "✦" : r.cat==="Coffee" ? "❖" : "✿";
-      html += `<div class="card ${sel}" onclick="toggle('${r.name.replace(/'/g,"\\'")}')">
+      const safeName = r.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+      const ingOpen = expandedCards.has(r.name);
+      let ingHtml = '';
+      if (ingOpen) {
+        ingHtml = '<div class="card-ing-list">'
+          + r.ingredients.map(i => {
+              const typeLabel = i.isCrop ? 'crop' : i.isVendor ? 'vendor' : 'recipe';
+              return `<div class="card-ing-item"><span class="card-ing-qty">${i.qty}</span><span>${i.ing}</span><span class="card-ing-type">${typeLabel}</span></div>`;
+            }).join('')
+          + '</div>';
+      }
+      html += `<div class="card ${sel}" onclick="toggle('${safeName}')">
         <div class="cn">${r.name}</div>
         <div class="cm">
           <span class="badge ${badgeCls}">${badgeGlyph} ${r.cat}</span>
           <span class="badge b-week">x${r.timesPerWeek}/wk</span>
         </div>
+        <button class="card-ing-btn" onclick="toggleCardIng('${safeName}',event)">
+          <span class="arrow${ingOpen?' open':''}">&#9658;</span> ingredients
+        </button>
+        ${ingHtml}
       </div>`;
     }
   }
