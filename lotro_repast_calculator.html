@@ -12,22 +12,24 @@ body { font-family: 'IM Fell English', Georgia, serif; background: #f0e6c8; colo
 .wrap { max-width: 900px; margin: 0 auto; }
 
 h1 { font-family: 'Cinzel', Georgia, serif; font-size: 22px; font-weight: 600; color: #2d4a1e; margin: 0 0 0.35rem; letter-spacing: 0.05em; }
-.header-ornament { color: #b8952a; font-size: 13px; letter-spacing: 0.3em; margin: 0 0 1.5rem; font-family: Georgia, serif; }
+.header-ornament { color: #b8952a; font-size: 13px; letter-spacing: 0.3em; margin: 0 0 0.75rem; font-family: Georgia, serif; }
+.intro-row { display: flex; align-items: center; gap: 1.25rem; margin: 0 0 1.25rem; flex-wrap: wrap; }
+@media (max-width: 480px) { .intro-row { flex-direction: column; align-items: flex-start; } }
+.intro { font-size: 14px; color: #5c3d1e; line-height: 1.7; margin: 0; flex: 1; }
+.intro-icons { display: flex; gap: 0.5rem; flex-shrink: 0; }
+.intro-icon { width: 80px; height: 80px; object-fit: contain; }
 
-.controls-panel { background: #e8d9b0; border: 1px solid #c9a84c; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; display: flex; gap: 0; align-items: stretch; }
-.controls-left { display: flex; flex-direction: column; gap: 0.7rem; flex-shrink: 0; padding-right: 1.25rem; }
-.controls-filters { display: flex; gap: 1rem; align-items: flex-end; }
+.controls-panel { background: #e8d9b0; border: 1px solid #c9a84c; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem; }
+.controls-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
 .ctrl-group { display: flex; flex-direction: column; gap: 5px; }
 .ctrl-group label { font-size: 11px; font-weight: 600; color: #5c3d1e; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.07em; text-transform: uppercase; }
-.controls-divider { width: 1px; background: #c9a84c; opacity: 0.5; flex-shrink: 0; margin: 0 1.25rem 0 0; }
-@media (max-width: 640px) { .controls-panel { flex-direction: column; } .controls-divider { width: 100%; height: 1px; margin: 0.75rem 0; background: #e8d9b0} .controls-quick { padding-top: 0; } .quick-label { display: none; } }
 input[type=number] { width: 80px; padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-size: 15px; color: #2c1e0f; background: #faf4e4; font-family: 'IM Fell English', Georgia, serif; }
-select { padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-size: 15px; background: #faf4e4; color: #2c1e0f; font-family: 'IM Fell English', Georgia, serif; min-width: 130px; }
+select { padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-size: 15px; background: #faf4e4; color: #2c1e0f; font-family: 'IM Fell English', Georgia, serif; }
 
 .btn { background: #3a2210; border: 1px solid #b8952a; border-radius: 4px; padding: 8px 18px; font-size: 12px; color: #c9a84c; cursor: pointer; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.04em; box-shadow: 0 2px 4px rgba(0,0,0,0.25), inset 0 1px 0 rgba(200,168,76,0.15); transition: background 0.15s; }
 .btn:hover { background: #4e2e14; }
 
-.controls-quick { flex: 1; display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; }
+.controls-quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-top: 0.75rem; border-top: 1px solid rgba(201,168,76,0.45); }
 .quick-label { font-size: 11px; font-weight: 600; color: #5c3d1e; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.07em; text-transform: uppercase; width: 100%; }
 .quick-sep { color: #b8952a; font-size: 11px; align-self: center; padding: 0 4px; opacity: 0.7; }
 .qbtn { background: #7a7670; border: 1px solid #5e5a55; border-radius: 4px; padding: 5px 14px; font-size: 11px; color: #e8e4de; cursor: pointer; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.03em; box-shadow: none; transition: background 0.15s, color 0.15s; }
@@ -35,7 +37,7 @@ select { padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-
 .qbtn.active { background: #1a2e4a; color: #a8d4f5; border-color: #4a90d4; box-shadow: 0 0 8px rgba(90,160,240,0.55), 0 0 2px rgba(90,160,240,0.8), inset 0 1px 0 rgba(160,210,255,0.15); }
 .qbtn.active:hover { background: #243d5e; box-shadow: 0 0 12px rgba(90,160,240,0.7), 0 0 3px rgba(90,160,240,0.9), inset 0 1px 0 rgba(160,210,255,0.15); }
 
-.recipe-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 1rem; }
+.recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 7px; margin-bottom: 1rem; }
 .tier-header { grid-column: 1 / -1; font-family: 'Cinzel', Georgia, serif; font-size: 11px; font-weight: 600; color: #b8952a; text-transform: uppercase; letter-spacing: 0.14em; padding: 0.6rem 0 0.35rem; border-bottom: 1px solid #c9a84c; margin-top: 0.5rem; }
 .tier-header:first-child { margin-top: 0; }
 .card { background: #faf4e4; border: 1px solid #d4b483; border-radius: 4px; padding: 9px 13px; cursor: pointer; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.08); transition: border-color 0.15s, background 0.15s; }
@@ -58,12 +60,14 @@ select { padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-
 #grid-section { overflow: hidden; transition: max-height 0.25s ease, opacity 0.2s ease; }
 #grid-section.collapsed { max-height: 0 !important; opacity: 0; }
 .result-section-toggle { display: flex; align-items: center; gap: 7px; margin: 0 0 0.5rem; cursor: pointer; user-select: none; width: 100%; }
-.results-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 2rem; align-items: start; }
-@media (max-width: 640px) { .results-cols { grid-template-columns: 1fr; } }
+.results-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem 2rem; align-items: start; }
 .result-section-label { font-size: 10px; font-weight: 600; color: #5c3d1e; text-transform: uppercase; letter-spacing: 0.1em; font-family: 'Cinzel', Georgia, serif; }
 .result-section-body { overflow: hidden; transition: max-height 0.25s ease, opacity 0.2s ease; }
 .result-section-body.collapsed { max-height: 0 !important; opacity: 0; }
 .sel-note { font-size: 13px; color: #6b4226; min-height: 1.4em; margin-bottom: 0.75rem; font-style: italic; }
+.back-to-top { text-align: center; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e0d0a8; }
+.back-to-top a { font-family: 'Cinzel', Georgia, serif; font-size: 11px; color: #b8952a; text-decoration: none; letter-spacing: 0.08em; text-transform: uppercase; }
+.back-to-top a:hover { color: #2d4a1e; }
 
 .divider { border: none; border-top: 1px solid #c9a84c; margin: 1rem 0; position: relative; }
 .divider::after { content: '◆'; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); background: #f0e6c8; padding: 0 8px; color: #c9a84c; font-size: 11px; }
@@ -102,40 +106,44 @@ input[type=checkbox] { accent-color: #2d4a1e; width: 14px; height: 14px; cursor:
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="top">
 <h1>LOTRO Repast &amp; Beverage Calculator</h1>
 <div class="header-ornament">&#x2015;&#x2015;&#x2015; &#x25C6; &#x2015;&#x2015;&#x2015;</div>
-
+<div class="intro-row">
+  <p class="intro">A crafting calculator for the <em>Repast &amp; Beverage</em> recipes of Middle-earth's finest cooks. Select the recipes you plan to craft, set how many weeks of ingredients you would like to have prepared, and the calculator will tally every crop to farm, intermediate recipe to prepare, and vendor item to procure — across all your selections at once. Use the quick-select buttons to grab whole tiers or categories in one click, and check items off as you gather them.</p>
+  <div class="intro-icons">
+    <img src="icon-repast.png" alt="Repast icon" class="intro-icon">
+    <img src="icon-coffee.png" alt="Coffee icon" class="intro-icon">
+    <img src="icon-tea.png" alt="Tea icon" class="intro-icon">
+  </div>
+</div>
 <div class="controls-panel">
-  <div class="controls-left">
+  <div class="controls-row">
     <div class="ctrl-group">
       <label for="weeks">Weeks</label>
       <input type="number" id="weeks" value="1" min="1" max="9999" />
     </div>
-    <div class="controls-filters">
-      <div class="ctrl-group">
-        <label for="catFilter">Category</label>
-        <select id="catFilter" onchange="renderCards()">
-          <option value="">All</option>
-          <option value="Repast">Repasts</option>
-          <option value="Tea">Tea</option>
-          <option value="Coffee">Coffee</option>
-        </select>
-      </div>
-      <div class="ctrl-group">
-        <label for="sizeFilter">Size / Tier</label>
-        <select id="sizeFilter" onchange="renderCards()">
-          <option value="">All</option>
-          <option value="Large">Large</option>
-          <option value="Medium">Medium</option>
-          <option value="Small">Small</option>
-          <option value="Cup">Cup</option>
-        </select>
-      </div>
+    <div class="ctrl-group">
+      <label for="catFilter">Category</label>
+      <select id="catFilter" onchange="renderCards()">
+        <option value="">All</option>
+        <option value="Repast">Repasts</option>
+        <option value="Tea">Tea</option>
+        <option value="Coffee">Coffee</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label for="sizeFilter">Size / Tier</label>
+      <select id="sizeFilter" onchange="renderCards()">
+        <option value="">All</option>
+        <option value="Large">Large</option>
+        <option value="Medium">Medium</option>
+        <option value="Small">Small</option>
+        <option value="Cup">Cup</option>
+      </select>
     </div>
     <button class="btn" onclick="clearAll()">Clear Selection</button>
   </div>
-  <div class="controls-divider"></div>
   <div class="controls-quick" id="quick-row"></div>
 </div>
 
@@ -149,6 +157,7 @@ input[type=checkbox] { accent-color: #2d4a1e; width: 14px; height: 14px; cursor:
 </div>
 <hr class="divider">
 <div id="results"></div>
+<div class="back-to-top"><a href="#top">&#x25B2; Back to top</a></div>
 </div>
 
 <script>
@@ -247,15 +256,15 @@ const TEA_COFFEE_SHEET = [
   ["Cup of Westfold Mild Coffee",1,"Bag of Roasted Coffee Grounds",0,0,1,6],
   ["Cup of Westfold Mild Coffee",1,"Bottle of Water",0,1,0,6],
   ["Cup of Westfold Mild Coffee",1,"Large Clay Pot",0,1,0,6],
-  ["Cup of Bold Riddermark Coffee",3,"Riddermark Coffee Beans",0,0,1,1],
+  ["Cup of Bold Riddermark Coffee",3,"Riddermark Coffee Bean",0,0,1,1],
   ["Cup of Bold Riddermark Coffee",1,"Bag of Eastemnet Coffee Grounds",0,0,1,1],
   ["Cup of Bold Riddermark Coffee",1,"Bottle of Water",0,1,0,1],
   ["Cup of Bold Riddermark Coffee",1,"Large Clay Pot",0,1,0,1],
-  ["Cup of Medium Riddermark Coffee",3,"Riddermark Coffee Beans",0,0,1,2],
+  ["Cup of Medium Riddermark Coffee",3,"Riddermark Coffee Bean",0,0,1,2],
   ["Cup of Medium Riddermark Coffee",1,"Bag of Eastemnet Coffee Grounds",0,0,1,2],
   ["Cup of Medium Riddermark Coffee",1,"Bottle of Water",0,1,0,2],
   ["Cup of Medium Riddermark Coffee",1,"Large Clay Pot",0,1,0,2],
-  ["Cup of Mild Riddermark Coffee",1,"Riddermark Coffee Beans",0,0,1,6],
+  ["Cup of Mild Riddermark Coffee",1,"Riddermark Coffee Bean",0,0,1,6],
   ["Cup of Mild Riddermark Coffee",1,"Bag of Eastemnet Coffee Grounds",0,0,1,6],
   ["Cup of Mild Riddermark Coffee",1,"Bottle of Water",0,1,0,6],
   ["Cup of Mild Riddermark Coffee",1,"Large Clay Pot",0,1,0,6],
