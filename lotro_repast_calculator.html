@@ -27,8 +27,10 @@ select { padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-
 
 .controls-quick { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding-top: 0.75rem; border-top: 1px solid #c9a84c; opacity: 0.85; }
 .quick-label { font-size: 11px; font-weight: 600; color: #5c3d1e; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.07em; text-transform: uppercase; margin-right: 2px; }
-.qbtn { background: #3a2210; border: 1px solid #b8952a; border-radius: 4px; padding: 5px 14px; font-size: 11px; color: #c9a84c; cursor: pointer; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.03em; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: background 0.15s; }
-.qbtn:hover { background: #4e2e14; }
+.qbtn { background: #7a7670; border: 1px solid #5e5a55; border-radius: 4px; padding: 5px 14px; font-size: 11px; color: #e8e4de; cursor: pointer; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.03em; box-shadow: none; transition: background 0.15s, color 0.15s; }
+.qbtn:hover { background: #6a6660; }
+.qbtn.active { background: #1a2e4a; color: #a8d4f5; border-color: #4a90d4; box-shadow: 0 0 8px rgba(90,160,240,0.55), 0 0 2px rgba(90,160,240,0.8), inset 0 1px 0 rgba(160,210,255,0.15); }
+.qbtn.active:hover { background: #243d5e; box-shadow: 0 0 12px rgba(90,160,240,0.7), 0 0 3px rgba(90,160,240,0.9), inset 0 1px 0 rgba(160,210,255,0.15); }
 
 .recipe-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 1rem; }
 .card { background: #faf4e4; border: 1px solid #d4b483; border-radius: 4px; padding: 9px 13px; cursor: pointer; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.08); transition: border-color 0.15s, background 0.15s; }
@@ -44,6 +46,18 @@ select { padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-
 .b-coffee { background: #d4a870; color: #3d1e08; border: 1px solid #a07040; }
 .b-week   { background: #e8dcc0; color: #6b4226; border: 1px solid #c8b080; }
 
+.grid-toggle { display: flex; align-items: center; gap: 8px; margin-bottom: 0.6rem; cursor: pointer; user-select: none; width: fit-content; }
+.grid-toggle-label { font-size: 11px; font-weight: 600; color: #5c3d1e; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.07em; text-transform: uppercase; }
+.grid-toggle-arrow { font-size: 12px; color: #b8952a; transition: transform 0.2s; display: inline-block; }
+.grid-toggle-arrow.collapsed { transform: rotate(-90deg); }
+#grid-section { overflow: hidden; transition: max-height 0.25s ease, opacity 0.2s ease; }
+#grid-section.collapsed { max-height: 0 !important; opacity: 0; }
+.result-section-toggle { display: flex; align-items: center; gap: 7px; margin: 0 0 0.5rem; cursor: pointer; user-select: none; width: fit-content; }
+.results-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 2rem; align-items: start; }
+@media (max-width: 640px) { .results-cols { grid-template-columns: 1fr; } }
+.result-section-label { font-size: 10px; font-weight: 600; color: #5c3d1e; text-transform: uppercase; letter-spacing: 0.1em; font-family: 'Cinzel', Georgia, serif; }
+.result-section-body { overflow: hidden; transition: max-height 0.25s ease, opacity 0.2s ease; }
+.result-section-body.collapsed { max-height: 0 !important; opacity: 0; }
 .sel-note { font-size: 13px; color: #6b4226; min-height: 1.4em; margin-bottom: 0.75rem; font-style: italic; }
 
 .divider { border: none; border-top: 1px solid #c9a84c; margin: 1rem 0; position: relative; }
@@ -107,18 +121,17 @@ input[type=checkbox] { accent-color: #2d4a1e; width: 14px; height: 14px; cursor:
     </div>
     <button class="btn" onclick="clearAll()">Clear Selection</button>
   </div>
-  <div class="controls-quick">
-    <span class="quick-label">Quick select:</span>
-    <button class="qbtn" onclick="selectGroup('all')">All</button>
-    <button class="qbtn" onclick="selectGroup('Repast')">All Repasts</button>
-    <button class="qbtn" onclick="selectGroup('beverage')">All Beverages</button>
-    <button class="qbtn" onclick="selectGroup('Tea')">All Tea</button>
-    <button class="qbtn" onclick="selectGroup('Coffee')">All Coffee</button>
-  </div>
+  <div class="controls-quick" id="quick-row"></div>
 </div>
 
-<div id="grid" class="recipe-grid"></div>
-<div id="note" class="sel-note"></div>
+<div class="grid-toggle" onclick="toggleGrid()">
+  <span class="grid-toggle-arrow" id="grid-arrow">▾</span>
+  <span class="grid-toggle-label">Recipes</span>
+</div>
+<div id="grid-section">
+  <div id="grid" class="recipe-grid"></div>
+  <div id="note" class="sel-note"></div>
+</div>
 <hr class="divider">
 <div id="results"></div>
 </div>
@@ -374,15 +387,43 @@ function wikiLink(item) {
   return `<a href="https://lotro-wiki.com/wiki/Item:${slug}" target="_blank" style="color:#5c3d1e;text-decoration:underline;text-decoration-color:#b8952a;">${item}</a>`;
 }
 
-function selectGroup(group) {
-  if (group === 'all') {
-    ALL_RECIPES.forEach(r => selected.add(r.name));
-  } else if (group === 'beverage') {
-    ALL_RECIPES.filter(r => r.cat === 'Tea' || r.cat === 'Coffee').forEach(r => selected.add(r.name));
-  } else {
-    ALL_RECIPES.filter(r => r.cat === group).forEach(r => selected.add(r.name));
-  }
+const QUICK_GROUPS = [
+  { key: 'all',      label: 'All' },
+  { key: 'Repast',   label: 'All Repasts' },
+  { key: 'beverage', label: 'All Beverages' },
+  { key: 'Tea',      label: 'All Tea' },
+  { key: 'Coffee',   label: 'All Coffee' },
+  { key: '1x',       label: '1×/wk' },
+  { key: '2x',       label: '2×/wk' },
+  { key: '6x',       label: '6×/wk' },
+];
+
+function groupRecipes(key) {
+  if (key === 'all')      return ALL_RECIPES;
+  if (key === 'beverage') return ALL_RECIPES.filter(r => r.cat === 'Tea' || r.cat === 'Coffee');
+  if (key === '1x')       return ALL_RECIPES.filter(r => r.timesPerWeek === 1);
+  if (key === '2x')       return ALL_RECIPES.filter(r => r.timesPerWeek === 2);
+  if (key === '6x')       return ALL_RECIPES.filter(r => r.timesPerWeek === 6);
+  return ALL_RECIPES.filter(r => r.cat === key);
+}
+
+function isGroupActive(key) {
+  const recipes = groupRecipes(key);
+  return recipes.length > 0 && recipes.every(r => selected.has(r.name));
+}
+
+function selectGroup(key) {
+  const recipes = groupRecipes(key);
+  if (isGroupActive(key)) recipes.forEach(r => selected.delete(r.name));
+  else                    recipes.forEach(r => selected.add(r.name));
   renderCards();
+}
+
+function renderQuick() {
+  let h = '<span class="quick-label">Quick select:</span>';
+  for (const {key, label} of QUICK_GROUPS)
+    h += `<button class="qbtn${isGroupActive(key)?' active':''}" onclick="selectGroup('${key}')">${label}</button>`;
+  document.getElementById('quick-row').innerHTML = h;
 }
 
 function toggleCheck(key, el) {
@@ -412,6 +453,36 @@ function makeTable(entries, cls, section) {
   return h + `</tbody></table>`;
 }
 
+const collapsedSections = new Set();
+
+function toggleSection(key) {
+  const body  = document.getElementById('sec-' + key);
+  const arrow = document.getElementById('sec-arrow-' + key);
+  if (collapsedSections.has(key)) {
+    collapsedSections.delete(key);
+    body.classList.remove('collapsed');
+    body.style.maxHeight = body.scrollHeight + 'px';
+    arrow.classList.remove('collapsed');
+    body.addEventListener('transitionend', () => body.style.maxHeight = '', { once: true });
+  } else {
+    collapsedSections.add(key);
+    body.style.maxHeight = body.scrollHeight + 'px';
+    requestAnimationFrame(() => body.classList.add('collapsed'));
+    arrow.classList.add('collapsed');
+  }
+}
+
+function sectionHTML(key, title, content) {
+  const col = collapsedSections.has(key);
+  return `<div class="result-section-toggle" onclick="toggleSection('${key}')">
+      <span class="grid-toggle-arrow${col?' collapsed':''}" id="sec-arrow-${key}">▾</span>
+      <span class="result-section-label">${title}</span>
+    </div>
+    <div id="sec-${key}" class="result-section-body${col?' collapsed':''}"${col?' style="max-height:0"':''}>
+      ${content}
+    </div>`;
+}
+
 function renderResults() {
   const el = document.getElementById("results");
   if (selected.size===0) { el.innerHTML='<div class="empty">Select one or more recipes above to calculate ingredients.</div>'; return; }
@@ -426,10 +497,12 @@ function renderResults() {
       <button class="sort-btn ${sortMode==='alpha'?'active':''}" onclick="setSort('alpha')">A–Z</button>
     </div>
   </div>`;
-  if (crops.length)  html += '<div class="sub-hdr">Crops to farm</div>'        + makeTable(crops,  "qv", "crop");
-  if (ints.length)   html += '<div class="sub-hdr">Intermediate recipes</div>' + makeTable(ints,   "",   "int");
-  if (vendor.length) html += '<div class="sub-hdr">Vendor / drop items</div>'  + makeTable(vendor, "",   "vnd");
-  el.innerHTML = html || '<div class="empty">No ingredients resolved.</div>';
+  let cols = '';
+  if (crops.length)  cols += `<div>${sectionHTML('crop', 'Crops to farm',        makeTable(crops,  "qv", "crop"))}</div>`;
+  if (ints.length)   cols += `<div>${sectionHTML('int',  'Intermediate recipes', makeTable(ints,   "",   "int"))}</div>`;
+  if (vendor.length) cols += `<div>${sectionHTML('vnd',  'Vendor / drop items',  makeTable(vendor, "",   "vnd"))}</div>`;
+  html += cols ? `<div class="results-cols">${cols}</div>` : '<div class="empty">No ingredients resolved.</div>';
+  el.innerHTML = html;
 }
 
 function renderCards() {
@@ -454,6 +527,7 @@ function renderCards() {
     </div>`;
   }
   document.getElementById("grid").innerHTML = html;
+  renderQuick();
   document.getElementById("note").textContent = selected.size > 0
     ? `${selected.size} recipe${selected.size>1?"s":""} selected`
     : "";
@@ -462,6 +536,23 @@ function renderCards() {
 
 function toggle(name) { if(selected.has(name)) selected.delete(name); else selected.add(name); renderCards(); }
 function clearAll() { selected.clear(); checkedItems.clear(); renderCards(); }
+
+let gridExpanded = true;
+function toggleGrid() {
+  gridExpanded = !gridExpanded;
+  const section = document.getElementById('grid-section');
+  const arrow   = document.getElementById('grid-arrow');
+  if (gridExpanded) {
+    section.classList.remove('collapsed');
+    section.style.maxHeight = section.scrollHeight + 'px';
+    arrow.classList.remove('collapsed');
+    section.addEventListener('transitionend', () => section.style.maxHeight = '', { once: true });
+  } else {
+    section.style.maxHeight = section.scrollHeight + 'px';
+    requestAnimationFrame(() => section.classList.add('collapsed'));
+    arrow.classList.add('collapsed');
+  }
+}
 document.getElementById("weeks").addEventListener("input", () => renderResults());
 renderCards();
 </script>
