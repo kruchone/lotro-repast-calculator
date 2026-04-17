@@ -101,6 +101,9 @@ tr.row-done td a { text-decoration: line-through; text-decoration-color: #b8952a
 .sub-ing-item.row-done { opacity: 0.38; text-decoration: line-through; text-decoration-color: #b8952a; }
 .row-cb { width: 28px; padding-right: 0; }
 input[type=checkbox] { accent-color: #2d4a1e; width: 14px; height: 14px; cursor: pointer; vertical-align: middle; }
+.ctrl-group-cycles { flex-direction: row; align-items: center; gap: 6px; }
+.ctrl-group-cycles label { margin: 0; font-size: 13px; }
+.ctrl-group-cycles input[type=checkbox] { width: 16px; height: 16px; }
 .qv { font-weight: 600; color: #2d4a1e; }
 
 .sub-hdr { font-size: 10px; font-weight: 600; color: #5c3d1e; text-transform: uppercase; letter-spacing: 0.1em; margin: 1rem 0 0.5rem; font-family: 'Cinzel', Georgia, serif; border-bottom: 1px solid #e0d0a8; padding-bottom: 3px; }
@@ -129,8 +132,12 @@ input[type=checkbox] { accent-color: #2d4a1e; width: 14px; height: 14px; cursor:
 <div class="controls-panel">
   <div class="controls-row">
     <div class="ctrl-group">
-      <label for="weeks">Weeks</label>
+      <label for="weeks" id="weeks-label">Weeks</label>
       <input type="number" id="weeks" value="1" min="1" max="9999" />
+    </div>
+    <div class="ctrl-group ctrl-group-cycles">
+      <label for="cyclesMode">Cycles</label>
+      <input type="checkbox" id="cyclesMode" onchange="toggleCycles()" />
     </div>
     <div class="ctrl-group">
       <label for="catFilter">Category</label>
@@ -400,6 +407,21 @@ let sortMode = "qty";
 let checkedItems = new Set();
 let showIntSubs = false;
 let expandedCards = new Set();
+let useCycles = false;
+
+function cycleTimesOf(tpw) {
+  if (tpw === 1) return 3;
+  if (tpw === 2) return 7;
+  if (tpw === 6) return 21;
+  return tpw * 3;
+}
+
+function toggleCycles() {
+  useCycles = document.getElementById("cyclesMode").checked;
+  document.getElementById("weeks-label").textContent = useCycles ? "Cycles" : "Weeks";
+  renderCards();
+  renderResults();
+}
 
 function toggleCardIng(name, e) {
   e.stopPropagation();
@@ -433,7 +455,8 @@ function computeAll() {
   const allCrops={}, allVendor={}, allIntermed={};
   for (const id of selected) {
     const r = ALL_RECIPES.find(x => x.name===id); if (!r) continue;
-    const mult = r.timesPerWeek * weeks;
+    const tpw = useCycles ? cycleTimesOf(r.timesPerWeek) : r.timesPerWeek;
+    const mult = tpw * weeks;
     for (const ing of r.ingredients) {
       const n = ing.qty * mult;
       if (ing.isCrop)        allCrops[ing.ing]   = (allCrops[ing.ing]||0)   + n;
@@ -644,7 +667,7 @@ function renderCards() {
         <div class="cn">${r.name}</div>
         <div class="cm">
           <span class="badge ${badgeCls}">${badgeGlyph} ${r.cat}</span>
-          <span class="badge b-week">x${r.timesPerWeek}/wk</span>
+          <span class="badge b-week">${useCycles ? `x${cycleTimesOf(r.timesPerWeek)}/c` : `x${r.timesPerWeek}/wk`}</span>
         </div>
         <button class="card-ing-btn" onclick="toggleCardIng('${safeName}',event)">
           <span class="arrow${ingOpen?' open':''}">&#9658;</span> ingredients
