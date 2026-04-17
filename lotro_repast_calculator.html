@@ -14,19 +14,22 @@ body { font-family: 'IM Fell English', Georgia, serif; background: #f0e6c8; colo
 h1 { font-family: 'Cinzel', Georgia, serif; font-size: 22px; font-weight: 600; color: #2d4a1e; margin: 0 0 0.35rem; letter-spacing: 0.05em; }
 .header-ornament { color: #b8952a; font-size: 13px; letter-spacing: 0.3em; margin: 0 0 1.5rem; font-family: Georgia, serif; }
 
-.controls-panel { background: #e8d9b0; border: 1px solid #c9a84c; border-radius: 6px; padding: 1rem 1.25rem 0.85rem; margin-bottom: 1.25rem; }
-.controls-main { display: flex; align-items: flex-end; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
+.controls-panel { background: #e8d9b0; border: 1px solid #c9a84c; border-radius: 6px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; display: flex; gap: 0; align-items: stretch; }
+.controls-left { display: flex; flex-direction: column; gap: 0.7rem; flex-shrink: 0; padding-right: 1.25rem; }
+.controls-filters { display: flex; gap: 1rem; align-items: flex-end; }
 .ctrl-group { display: flex; flex-direction: column; gap: 5px; }
 .ctrl-group label { font-size: 11px; font-weight: 600; color: #5c3d1e; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.07em; text-transform: uppercase; }
-.controls-divider { width: 1px; background: #c9a84c; align-self: stretch; margin: 0 0.25rem; opacity: 0.5; }
+.controls-divider { width: 1px; background: #c9a84c; opacity: 0.5; flex-shrink: 0; margin: 0 1.25rem 0 0; }
+@media (max-width: 640px) { .controls-panel { flex-direction: column; } .controls-divider { width: 100%; height: 1px; margin: 0.75rem 0; background: #e8d9b0} .controls-quick { padding-top: 0; } .quick-label { display: none; } }
 input[type=number] { width: 80px; padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-size: 15px; color: #2c1e0f; background: #faf4e4; font-family: 'IM Fell English', Georgia, serif; }
 select { padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-size: 15px; background: #faf4e4; color: #2c1e0f; font-family: 'IM Fell English', Georgia, serif; min-width: 130px; }
 
 .btn { background: #3a2210; border: 1px solid #b8952a; border-radius: 4px; padding: 8px 18px; font-size: 12px; color: #c9a84c; cursor: pointer; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.04em; box-shadow: 0 2px 4px rgba(0,0,0,0.25), inset 0 1px 0 rgba(200,168,76,0.15); transition: background 0.15s; }
 .btn:hover { background: #4e2e14; }
 
-.controls-quick { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding-top: 0.75rem; border-top: 1px solid #c9a84c; opacity: 0.85; }
-.quick-label { font-size: 11px; font-weight: 600; color: #5c3d1e; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.07em; text-transform: uppercase; margin-right: 2px; }
+.controls-quick { flex: 1; display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; }
+.quick-label { font-size: 11px; font-weight: 600; color: #5c3d1e; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.07em; text-transform: uppercase; width: 100%; }
+.quick-sep { color: #b8952a; font-size: 11px; align-self: center; padding: 0 4px; opacity: 0.7; }
 .qbtn { background: #7a7670; border: 1px solid #5e5a55; border-radius: 4px; padding: 5px 14px; font-size: 11px; color: #e8e4de; cursor: pointer; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.03em; box-shadow: none; transition: background 0.15s, color 0.15s; }
 .qbtn:hover { background: #6a6660; }
 .qbtn.active { background: #1a2e4a; color: #a8d4f5; border-color: #4a90d4; box-shadow: 0 0 8px rgba(90,160,240,0.55), 0 0 2px rgba(90,160,240,0.8), inset 0 1px 0 rgba(160,210,255,0.15); }
@@ -54,7 +57,7 @@ select { padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-
 .grid-toggle-arrow.collapsed { transform: rotate(-90deg); }
 #grid-section { overflow: hidden; transition: max-height 0.25s ease, opacity 0.2s ease; }
 #grid-section.collapsed { max-height: 0 !important; opacity: 0; }
-.result-section-toggle { display: flex; align-items: center; gap: 7px; margin: 0 0 0.5rem; cursor: pointer; user-select: none; width: fit-content; }
+.result-section-toggle { display: flex; align-items: center; gap: 7px; margin: 0 0 0.5rem; cursor: pointer; user-select: none; width: 100%; }
 .results-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 2rem; align-items: start; }
 @media (max-width: 640px) { .results-cols { grid-template-columns: 1fr; } }
 .result-section-label { font-size: 10px; font-weight: 600; color: #5c3d1e; text-transform: uppercase; letter-spacing: 0.1em; font-family: 'Cinzel', Georgia, serif; }
@@ -75,6 +78,14 @@ tr:last-child td { border-bottom: none; }
 tr:hover td { background: rgba(184,149,42,0.06); }
 tr.row-done td { opacity: 0.38; }
 tr.row-done td a { text-decoration: line-through; text-decoration-color: #b8952a; }
+.sub-ing-btn { margin-left: auto; background: #faf4e4; border: 1px solid #b8952a; border-radius: 3px; padding: 2px 9px; font-size: 10px; color: #6b4226; cursor: pointer; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.04em; transition: background 0.15s; }
+.sub-ing-btn:hover { background: #f0e6c8; }
+.sub-ing-btn.active { background: #1a2e4a; color: #a8d4f5; border-color: #4a90d4; box-shadow: 0 0 6px rgba(90,160,240,0.45); }
+.sub-ing-row > td { padding: 0 10px 6px 36px !important; border-bottom: none; }
+.sub-ing-list { display: flex; flex-direction: column; gap: 2px; border-left: 2px solid #c9a84c; padding-left: 8px; }
+.sub-ing-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5c3d1e; font-style: italic; padding: 1px 0; }
+.sub-ing-qty { font-weight: 600; color: #2d4a1e; font-style: normal; margin-left: auto; padding-left: 12px; }
+.sub-ing-item.row-done { opacity: 0.38; text-decoration: line-through; text-decoration-color: #b8952a; }
 .row-cb { width: 28px; padding-right: 0; }
 input[type=checkbox] { accent-color: #2d4a1e; width: 14px; height: 14px; cursor: pointer; vertical-align: middle; }
 .qv { font-weight: 600; color: #2d4a1e; }
@@ -96,33 +107,35 @@ input[type=checkbox] { accent-color: #2d4a1e; width: 14px; height: 14px; cursor:
 <div class="header-ornament">&#x2015;&#x2015;&#x2015; &#x25C6; &#x2015;&#x2015;&#x2015;</div>
 
 <div class="controls-panel">
-  <div class="controls-main">
+  <div class="controls-left">
     <div class="ctrl-group">
       <label for="weeks">Weeks</label>
       <input type="number" id="weeks" value="1" min="1" max="9999" />
     </div>
-    <div class="controls-divider"></div>
-    <div class="ctrl-group">
-      <label for="catFilter">Category</label>
-      <select id="catFilter" onchange="renderCards()">
-        <option value="">All</option>
-        <option value="Repast">Repasts</option>
-        <option value="Tea">Tea</option>
-        <option value="Coffee">Coffee</option>
-      </select>
-    </div>
-    <div class="ctrl-group">
-      <label for="sizeFilter">Size / Tier</label>
-      <select id="sizeFilter" onchange="renderCards()">
-        <option value="">All</option>
-        <option value="Large">Large</option>
-        <option value="Medium">Medium</option>
-        <option value="Small">Small</option>
-        <option value="Cup">Cup</option>
-      </select>
+    <div class="controls-filters">
+      <div class="ctrl-group">
+        <label for="catFilter">Category</label>
+        <select id="catFilter" onchange="renderCards()">
+          <option value="">All</option>
+          <option value="Repast">Repasts</option>
+          <option value="Tea">Tea</option>
+          <option value="Coffee">Coffee</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label for="sizeFilter">Size / Tier</label>
+        <select id="sizeFilter" onchange="renderCards()">
+          <option value="">All</option>
+          <option value="Large">Large</option>
+          <option value="Medium">Medium</option>
+          <option value="Small">Small</option>
+          <option value="Cup">Cup</option>
+        </select>
+      </div>
     </div>
     <button class="btn" onclick="clearAll()">Clear Selection</button>
   </div>
+  <div class="controls-divider"></div>
   <div class="controls-quick" id="quick-row"></div>
 </div>
 
@@ -367,6 +380,18 @@ function tierOf(n) {
 let selected = new Set();
 let sortMode = "qty";
 let checkedItems = new Set();
+let showIntSubs = false;
+
+function getSubIngredients(itemName, totalQty) {
+  const def = recipeMap[itemName];
+  if (!def) return [];
+  return def.map(r => ({ ing: r.ing, qty: r.qty * totalQty }));
+}
+
+function toggleIntSubs() {
+  showIntSubs = !showIntSubs;
+  renderResults();
+}
 
 function getWeeks() { return Math.max(1, parseInt(document.getElementById("weeks").value)||1); }
 
@@ -403,21 +428,35 @@ function wikiLink(item) {
 
 const QUICK_GROUPS = [
   { key: 'all',      label: 'All' },
+  null,
   { key: 'Repast',   label: 'All Repasts' },
   { key: 'beverage', label: 'All Beverages' },
   { key: 'Tea',      label: 'All Tea' },
   { key: 'Coffee',   label: 'All Coffee' },
+  null,
   { key: '1x',       label: '1×/wk' },
   { key: '2x',       label: '2×/wk' },
   { key: '6x',       label: '6×/wk' },
+  null,
+  { key: 'tier:Expert',    label: 'T3' },
+  { key: 'tier:Artisan',   label: 'T4' },
+  { key: 'tier:Master',    label: 'T5' },
+  { key: 'tier:Supreme',   label: 'T6' },
+  { key: 'tier:Westfold',  label: 'T7' },
+  { key: 'tier:Eastemnet', label: 'T8' },
 ];
 
+function recipeTierKey(r) {
+  return tierOf(r.name) || (r.cat === 'Tea' ? 'Supreme' : r.cat);
+}
+
 function groupRecipes(key) {
-  if (key === 'all')      return ALL_RECIPES;
-  if (key === 'beverage') return ALL_RECIPES.filter(r => r.cat === 'Tea' || r.cat === 'Coffee');
-  if (key === '1x')       return ALL_RECIPES.filter(r => r.timesPerWeek === 1);
-  if (key === '2x')       return ALL_RECIPES.filter(r => r.timesPerWeek === 2);
-  if (key === '6x')       return ALL_RECIPES.filter(r => r.timesPerWeek === 6);
+  if (key === 'all')             return ALL_RECIPES;
+  if (key === 'beverage')        return ALL_RECIPES.filter(r => r.cat === 'Tea' || r.cat === 'Coffee');
+  if (key === '1x')              return ALL_RECIPES.filter(r => r.timesPerWeek === 1);
+  if (key === '2x')              return ALL_RECIPES.filter(r => r.timesPerWeek === 2);
+  if (key === '6x')              return ALL_RECIPES.filter(r => r.timesPerWeek === 6);
+  if (key.startsWith('tier:'))   return ALL_RECIPES.filter(r => recipeTierKey(r) === key.slice(5));
   return ALL_RECIPES.filter(r => r.cat === key);
 }
 
@@ -434,18 +473,21 @@ function selectGroup(key) {
 }
 
 function renderQuick() {
-  let h = '<span class="quick-label">Quick select:</span>';
-  for (const {key, label} of QUICK_GROUPS)
-    h += `<button class="qbtn${isGroupActive(key)?' active':''}" onclick="selectGroup('${key}')">${label}</button>`;
+  let h = '<label class="quick-label">Quick select</label>';
+  for (const g of QUICK_GROUPS) {
+    if (!g) { h += '<span class="quick-sep">◆</span>'; continue; }
+    h += `<button class="qbtn${isGroupActive(g.key)?' active':''}" onclick="selectGroup('${g.key}')">${g.label}</button>`;
+  }
   document.getElementById('quick-row').innerHTML = h;
 }
 
 function toggleCheck(key, el) {
   if (el.checked) checkedItems.add(key); else checkedItems.delete(key);
-  el.closest('tr').classList.toggle('row-done', el.checked);
+  const target = el.closest('.sub-ing-item') || el.closest('tr');
+  if (target) target.classList.toggle('row-done', el.checked);
 }
 
-function makeTable(entries, cls, section) {
+function makeTable(entries, cls, section, showSubs) {
   const sorted = sortEntries(entries);
   const qLabel = sortMode === "qty" ? "Qty ▾" : "Qty";
   const aLabel = sortMode === "alpha" ? "Item ▾" : "Item";
@@ -463,6 +505,22 @@ function makeTable(entries, cls, section) {
       <td>${wikiLink(item)}</td>
       <td style="text-align:right" class="${cls}">${qty}</td>
     </tr>`;
+    if (showSubs) {
+      const subs = getSubIngredients(item, qty);
+      if (subs.length) {
+        let subHtml = subs.map(s => {
+          const sk = `sub-int:${item}:${s.ing}`;
+          const sdone = checkedItems.has(sk);
+          const safeSk = sk.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+          return `<div class="sub-ing-item${sdone?' row-done':''}">`
+            + `<input type="checkbox" ${sdone?'checked':''} onchange="toggleCheck('${safeSk}',this)">`
+            + `<span>${s.ing}</span>`
+            + `<span class="sub-ing-qty">${s.qty}</span>`
+            + `</div>`;
+        }).join('');
+        h += `<tr class="sub-ing-row"><td colspan="3"><div class="sub-ing-list">${subHtml}</div></td></tr>`;
+      }
+    }
   }
   return h + `</tbody></table>`;
 }
@@ -486,11 +544,12 @@ function toggleSection(key) {
   }
 }
 
-function sectionHTML(key, title, content) {
+function sectionHTML(key, title, content, extraBtn = '') {
   const col = collapsedSections.has(key);
   return `<div class="result-section-toggle" onclick="toggleSection('${key}')">
       <span class="grid-toggle-arrow${col?' collapsed':''}" id="sec-arrow-${key}">▾</span>
       <span class="result-section-label">${title}</span>
+      ${extraBtn}
     </div>
     <div id="sec-${key}" class="result-section-body${col?' collapsed':''}"${col?' style="max-height:0"':''}>
       ${content}
@@ -512,8 +571,9 @@ function renderResults() {
     </div>
   </div>`;
   let cols = '';
+  const intBtn = `<button class="sub-ing-btn${showIntSubs?' active':''}" onclick="event.stopPropagation();toggleIntSubs()">ingredients</button>`;
   if (crops.length)  cols += `<div>${sectionHTML('crop', 'Crops to farm',        makeTable(crops,  "qv", "crop"))}</div>`;
-  if (ints.length)   cols += `<div>${sectionHTML('int',  'Intermediate recipes', makeTable(ints,   "",   "int"))}</div>`;
+  if (ints.length)   cols += `<div>${sectionHTML('int',  'Intermediate recipes', makeTable(ints,   "",   "int", showIntSubs), intBtn)}</div>`;
   if (vendor.length) cols += `<div>${sectionHTML('vnd',  'Vendor / drop items',  makeTable(vendor, "",   "vnd"))}</div>`;
   html += cols ? `<div class="results-cols">${cols}</div>` : '<div class="empty">No ingredients resolved.</div>';
   el.innerHTML = html;
@@ -527,7 +587,7 @@ function renderCards() {
   for (const r of ALL_RECIPES) {
     if (catF && r.cat !== catF) continue;
     if (sizeF && sizeOf(r.name) !== sizeF) continue;
-    const key = tierOf(r.name) || (r.cat === 'Tea' ? 'Supreme' : r.cat);
+    const key = recipeTierKey(r);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(r);
   }
