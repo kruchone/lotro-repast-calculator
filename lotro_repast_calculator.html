@@ -14,21 +14,23 @@ body { font-family: 'IM Fell English', Georgia, serif; background: #f0e6c8; colo
 h1 { font-family: 'Cinzel', Georgia, serif; font-size: 22px; font-weight: 600; color: #2d4a1e; margin: 0 0 0.35rem; letter-spacing: 0.05em; }
 .header-ornament { color: #b8952a; font-size: 13px; letter-spacing: 0.3em; margin: 0 0 1.5rem; font-family: Georgia, serif; }
 
-.top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 1.25rem; }
-.top label { font-size: 14px; color: #5c3d1e; }
-input[type=number] { width: 72px; padding: 6px 8px; border: 1px solid #b8952a; border-radius: 4px; font-size: 14px; color: #2c1e0f; background: #faf4e4; font-family: 'IM Fell English', Georgia, serif; }
-select { padding: 5px 8px; border: 1px solid #b8952a; border-radius: 4px; font-size: 13px; background: #faf4e4; color: #2c1e0f; font-family: 'IM Fell English', Georgia, serif; }
+.controls-panel { background: #e8d9b0; border: 1px solid #c9a84c; border-radius: 6px; padding: 1rem 1.25rem 0.85rem; margin-bottom: 1.25rem; }
+.controls-main { display: flex; align-items: flex-end; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
+.ctrl-group { display: flex; flex-direction: column; gap: 5px; }
+.ctrl-group label { font-size: 11px; font-weight: 600; color: #5c3d1e; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.07em; text-transform: uppercase; }
+.controls-divider { width: 1px; background: #c9a84c; align-self: stretch; margin: 0 0.25rem; opacity: 0.5; }
+input[type=number] { width: 80px; padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-size: 15px; color: #2c1e0f; background: #faf4e4; font-family: 'IM Fell English', Georgia, serif; }
+select { padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-size: 15px; background: #faf4e4; color: #2c1e0f; font-family: 'IM Fell English', Georgia, serif; min-width: 130px; }
 
-.btn { background: #3a2210; border: 1px solid #b8952a; border-radius: 4px; padding: 5px 14px; font-size: 12px; color: #c9a84c; cursor: pointer; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.04em; box-shadow: 0 2px 4px rgba(0,0,0,0.25), inset 0 1px 0 rgba(200,168,76,0.15); transition: background 0.15s; }
+.btn { background: #3a2210; border: 1px solid #b8952a; border-radius: 4px; padding: 8px 18px; font-size: 12px; color: #c9a84c; cursor: pointer; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.04em; box-shadow: 0 2px 4px rgba(0,0,0,0.25), inset 0 1px 0 rgba(200,168,76,0.15); transition: background 0.15s; }
 .btn:hover { background: #4e2e14; }
 
-.filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 0.75rem; }
-.filter-row label { font-size: 13px; color: #5c3d1e; }
-.quick-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 0.75rem; }
-.qbtn { background: #3a2210; border: 1px solid #b8952a; border-radius: 4px; padding: 4px 12px; font-size: 11px; color: #c9a84c; cursor: pointer; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.03em; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: background 0.15s; }
+.controls-quick { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding-top: 0.75rem; border-top: 1px solid #c9a84c; opacity: 0.85; }
+.quick-label { font-size: 11px; font-weight: 600; color: #5c3d1e; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.07em; text-transform: uppercase; margin-right: 2px; }
+.qbtn { background: #3a2210; border: 1px solid #b8952a; border-radius: 4px; padding: 5px 14px; font-size: 11px; color: #c9a84c; cursor: pointer; font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.03em; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: background 0.15s; }
 .qbtn:hover { background: #4e2e14; }
 
-.recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 7px; margin-bottom: 1rem; }
+.recipe-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 1rem; }
 .card { background: #faf4e4; border: 1px solid #d4b483; border-radius: 4px; padding: 9px 13px; cursor: pointer; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.08); transition: border-color 0.15s, background 0.15s; }
 .card:hover { border-color: #b8952a; background: #f5ecce; }
 .card.sel { border: 2px solid #2d4a1e; background: #deebd0; }
@@ -55,6 +57,10 @@ th.sorted { color: #2d4a1e; }
 td { padding: 7px 10px; border-bottom: 1px solid #e0d0a8; color: #2c1e0f; }
 tr:last-child td { border-bottom: none; }
 tr:hover td { background: rgba(184,149,42,0.06); }
+tr.row-done td { opacity: 0.38; }
+tr.row-done td a { text-decoration: line-through; text-decoration-color: #b8952a; }
+.row-cb { width: 28px; padding-right: 0; }
+input[type=checkbox] { accent-color: #2d4a1e; width: 14px; height: 14px; cursor: pointer; vertical-align: middle; }
 .qv { font-weight: 600; color: #2d4a1e; }
 
 .sub-hdr { font-size: 10px; font-weight: 600; color: #5c3d1e; text-transform: uppercase; letter-spacing: 0.1em; margin: 1rem 0 0.5rem; font-family: 'Cinzel', Georgia, serif; border-bottom: 1px solid #e0d0a8; padding-bottom: 3px; }
@@ -73,37 +79,42 @@ tr:hover td { background: rgba(184,149,42,0.06); }
 <h1>LOTRO Repast &amp; Beverage Calculator</h1>
 <div class="header-ornament">&#x2015;&#x2015;&#x2015; &#x25C6; &#x2015;&#x2015;&#x2015;</div>
 
-<div class="top">
-  <label>Weeks</label>
-  <input type="number" id="weeks" value="1" min="1" max="9999" />
-  <button class="btn" onclick="clearAll()">Clear selection</button>
-</div>
-
-<div class="quick-row">
-  <span style="font-size:12px;color:#5c3d1e;align-self:center;font-family:'Cinzel',Georgia,serif;letter-spacing:0.04em">Quick select:</span>
-  <button class="qbtn" onclick="selectGroup('all')">All</button>
-  <button class="qbtn" onclick="selectGroup('Repast')">All Repasts</button>
-  <button class="qbtn" onclick="selectGroup('beverage')">All Beverages</button>
-  <button class="qbtn" onclick="selectGroup('Tea')">All Tea</button>
-  <button class="qbtn" onclick="selectGroup('Coffee')">All Coffee</button>
-</div>
-
-<div class="filter-row">
-  <label>Category:</label>
-  <select id="catFilter" onchange="renderCards()">
-    <option value="">All</option>
-    <option value="Repast">Repasts</option>
-    <option value="Tea">Tea</option>
-    <option value="Coffee">Coffee</option>
-  </select>
-  <label>Size / tier:</label>
-  <select id="sizeFilter" onchange="renderCards()">
-    <option value="">All</option>
-    <option value="Large">Large</option>
-    <option value="Medium">Medium</option>
-    <option value="Small">Small</option>
-    <option value="Cup">Cup</option>
-  </select>
+<div class="controls-panel">
+  <div class="controls-main">
+    <div class="ctrl-group">
+      <label for="weeks">Weeks</label>
+      <input type="number" id="weeks" value="1" min="1" max="9999" />
+    </div>
+    <div class="controls-divider"></div>
+    <div class="ctrl-group">
+      <label for="catFilter">Category</label>
+      <select id="catFilter" onchange="renderCards()">
+        <option value="">All</option>
+        <option value="Repast">Repasts</option>
+        <option value="Tea">Tea</option>
+        <option value="Coffee">Coffee</option>
+      </select>
+    </div>
+    <div class="ctrl-group">
+      <label for="sizeFilter">Size / Tier</label>
+      <select id="sizeFilter" onchange="renderCards()">
+        <option value="">All</option>
+        <option value="Large">Large</option>
+        <option value="Medium">Medium</option>
+        <option value="Small">Small</option>
+        <option value="Cup">Cup</option>
+      </select>
+    </div>
+    <button class="btn" onclick="clearAll()">Clear Selection</button>
+  </div>
+  <div class="controls-quick">
+    <span class="quick-label">Quick select:</span>
+    <button class="qbtn" onclick="selectGroup('all')">All</button>
+    <button class="qbtn" onclick="selectGroup('Repast')">All Repasts</button>
+    <button class="qbtn" onclick="selectGroup('beverage')">All Beverages</button>
+    <button class="qbtn" onclick="selectGroup('Tea')">All Tea</button>
+    <button class="qbtn" onclick="selectGroup('Coffee')">All Coffee</button>
+  </div>
 </div>
 
 <div id="grid" class="recipe-grid"></div>
@@ -328,6 +339,7 @@ function tierOf(n) {
 
 let selected = new Set();
 let sortMode = "qty";
+let checkedItems = new Set();
 
 function getWeeks() { return Math.max(1, parseInt(document.getElementById("weeks").value)||1); }
 
@@ -373,16 +385,30 @@ function selectGroup(group) {
   renderCards();
 }
 
-function makeTable(entries, cls) {
+function toggleCheck(key, el) {
+  if (el.checked) checkedItems.add(key); else checkedItems.delete(key);
+  el.closest('tr').classList.toggle('row-done', el.checked);
+}
+
+function makeTable(entries, cls, section) {
   const sorted = sortEntries(entries);
   const qLabel = sortMode === "qty" ? "Qty ▾" : "Qty";
   const aLabel = sortMode === "alpha" ? "Item ▾" : "Item";
   let h = `<table><thead><tr>
+    <th class="row-cb"></th>
     <th class="${sortMode==="alpha"?"sorted":""}" onclick="setSort('alpha')">${aLabel}</th>
     <th style="text-align:right" class="${sortMode==="qty"?"sorted":""}" onclick="setSort('qty')">${qLabel}</th>
   </tr></thead><tbody>`;
-  for (const [item,qty] of sorted)
-    h += `<tr><td>${wikiLink(item)}</td><td style="text-align:right" class="${cls}">${qty}</td></tr>`;
+  for (const [item,qty] of sorted) {
+    const key = `${section}:${item}`;
+    const done = checkedItems.has(key);
+    const safeKey = key.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    h += `<tr class="${done?'row-done':''}">
+      <td class="row-cb"><input type="checkbox" ${done?'checked':''} onchange="toggleCheck('${safeKey}',this)"></td>
+      <td>${wikiLink(item)}</td>
+      <td style="text-align:right" class="${cls}">${qty}</td>
+    </tr>`;
+  }
   return h + `</tbody></table>`;
 }
 
@@ -400,9 +426,9 @@ function renderResults() {
       <button class="sort-btn ${sortMode==='alpha'?'active':''}" onclick="setSort('alpha')">A–Z</button>
     </div>
   </div>`;
-  if (crops.length)  html += '<div class="sub-hdr">Crops to farm</div>'        + makeTable(crops,  "qv");
-  if (ints.length)   html += '<div class="sub-hdr">Intermediate recipes</div>' + makeTable(ints,   "");
-  if (vendor.length) html += '<div class="sub-hdr">Vendor / drop items</div>'  + makeTable(vendor, "");
+  if (crops.length)  html += '<div class="sub-hdr">Crops to farm</div>'        + makeTable(crops,  "qv", "crop");
+  if (ints.length)   html += '<div class="sub-hdr">Intermediate recipes</div>' + makeTable(ints,   "",   "int");
+  if (vendor.length) html += '<div class="sub-hdr">Vendor / drop items</div>'  + makeTable(vendor, "",   "vnd");
   el.innerHTML = html || '<div class="empty">No ingredients resolved.</div>';
 }
 
@@ -416,11 +442,12 @@ function renderCards() {
     if (sizeF && sz !== sizeF) continue;
     const sel = selected.has(r.name) ? "sel" : "";
     const badgeCls = r.cat==="Repast" ? "b-repast" : r.cat==="Coffee" ? "b-coffee" : "b-tea";
+    const badgeGlyph = r.cat==="Repast" ? "✦" : r.cat==="Coffee" ? "❖" : "✿";
     const tier = tierOf(r.name);
     html += `<div class="card ${sel}" onclick="toggle('${r.name.replace(/'/g,"\\'")}')">
       <div class="cn">${r.name}</div>
       <div class="cm">
-        <span class="badge ${badgeCls}">${r.cat}</span>
+        <span class="badge ${badgeCls}">${badgeGlyph} ${r.cat}</span>
         ${tier ? `<span>${tier}</span>` : ""}
         <span class="badge b-week">x${r.timesPerWeek}/wk</span>
       </div>
@@ -434,7 +461,7 @@ function renderCards() {
 }
 
 function toggle(name) { if(selected.has(name)) selected.delete(name); else selected.add(name); renderCards(); }
-function clearAll() { selected.clear(); renderCards(); }
+function clearAll() { selected.clear(); checkedItems.clear(); renderCards(); }
 document.getElementById("weeks").addEventListener("input", () => renderResults());
 renderCards();
 </script>
