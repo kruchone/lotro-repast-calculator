@@ -103,7 +103,7 @@ tr.row-done td a { text-decoration: line-through; text-decoration-color: #b8952a
 .sub-ing-item.row-done { opacity: 0.38; text-decoration: line-through; text-decoration-color: #b8952a; }
 .row-cb { width: 28px; padding-right: 0; }
 input[type=checkbox] { accent-color: #2d4a1e; width: 14px; height: 14px; cursor: pointer; vertical-align: middle; }
-.cycles-toggle { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 10px; opacity: 0.75; vertical-align: middle; }
+.cycles-toggle { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; opacity: 0.75; vertical-align: middle; }
 .cycles-toggle input[type=checkbox] { width: 12px; height: 12px; }
 .cycles-label { font-family: 'Cinzel', Georgia, serif; letter-spacing: 0.04em; }
 .qv { font-weight: 600; color: #2d4a1e; }
@@ -135,8 +135,9 @@ input[type=checkbox] { accent-color: #2d4a1e; width: 14px; height: 14px; cursor:
 <div class="controls-panel">
   <div class="controls-row">
     <div class="ctrl-group">
-      <label for="weeks" id="weeks-label"><span id="weeks-label-text">Weeks</span> <span class="cycles-toggle"><input type="checkbox" id="cyclesMode" onchange="toggleCycles()" /><span class="cycles-label">Cycles</span></span></label>
+      <label for="weeks" id="weeks-label"><span id="weeks-label-text">Weeks</span></label>
       <input type="number" id="weeks" value="1" min="1" max="9999" />
+      <span class="cycles-toggle"><input type="checkbox" id="cyclesMode" onchange="toggleCycles()" /><span class="cycles-label">Cycles</span></span>
     </div>
     <div class="ctrl-spacer"></div>
     <div class="ctrl-group">
@@ -543,11 +544,14 @@ function selectGroup(key) {
   renderCards();
 }
 
+const FREQ_CYCLE_LABEL = { '1x': '3×/c', '2x': '7×/c', '6x': '21×/c' };
+
 function renderQuick() {
   let h = '<label class="quick-label">Quick select</label>';
   for (const g of QUICK_GROUPS) {
     if (!g) { h += '<span class="quick-sep">◆</span>'; continue; }
-    h += `<button class="qbtn${isGroupActive(g.key)?' active':''}" onclick="selectGroup('${g.key}')">${g.label}</button>`;
+    const label = (useCycles && FREQ_CYCLE_LABEL[g.key]) ? FREQ_CYCLE_LABEL[g.key] : g.label;
+    h += `<button class="qbtn${isGroupActive(g.key)?' active':''}" onclick="selectGroup('${g.key}')">${label}</button>`;
   }
   document.getElementById('quick-row').innerHTML = h;
 }
@@ -635,7 +639,7 @@ function renderResults() {
   const vendor = Object.entries(allVendor);
   const ints   = Object.entries(allIntermed);
   let html = `<div class="results-header">
-    <span class="sec-title">Ingredients needed</span>
+    <span class="sec-title">Materials needed</span>
     <div class="sort-toggle">
       <button class="sort-btn ${sortMode==='qty'?'active':''}" onclick="setSort('qty')">By quantity</button>
       <button class="sort-btn ${sortMode==='alpha'?'active':''}" onclick="setSort('alpha')">A–Z</button>
