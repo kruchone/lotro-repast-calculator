@@ -33,6 +33,8 @@ select { padding: 8px 10px; border: 1px solid #b8952a; border-radius: 4px; font-
 .qbtn.active:hover { background: #243d5e; box-shadow: 0 0 12px rgba(90,160,240,0.7), 0 0 3px rgba(90,160,240,0.9), inset 0 1px 0 rgba(160,210,255,0.15); }
 
 .recipe-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 1rem; }
+.tier-header { grid-column: 1 / -1; font-family: 'Cinzel', Georgia, serif; font-size: 11px; font-weight: 600; color: #b8952a; text-transform: uppercase; letter-spacing: 0.14em; padding: 0.6rem 0 0.35rem; border-bottom: 1px solid #c9a84c; margin-top: 0.5rem; }
+.tier-header:first-child { margin-top: 0; }
 .card { background: #faf4e4; border: 1px solid #d4b483; border-radius: 4px; padding: 9px 13px; cursor: pointer; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.08); transition: border-color 0.15s, background 0.15s; }
 .card:hover { border-color: #b8952a; background: #f5ecce; }
 .card.sel { border: 2px solid #2d4a1e; background: #deebd0; }
@@ -337,6 +339,17 @@ function buildRecipes() {
 
 const ALL_RECIPES = buildRecipes();
 
+const TIER_DEFS = [
+  { key: 'Expert',     label: 'T3 — Expert' },
+  { key: 'Artisan',    label: 'T4 — Artisan' },
+  { key: 'Master',     label: 'T5 — Master' },
+  { key: 'Supreme',    label: 'T6 — Supreme' },
+  { key: 'Westfold',   label: 'T7 — Westfold' },
+  { key: 'Eastemnet',  label: 'T8 — Eastemnet' },
+];
+const TIER_ORDER = TIER_DEFS.map(t => t.key);
+const TIER_LABEL = Object.fromEntries(TIER_DEFS.map(t => [t.key, t.label]));
+
 function sizeOf(n) {
   if (n.startsWith("Large"))  return "Large";
   if (n.startsWith("Medium")) return "Medium";
@@ -345,7 +358,8 @@ function sizeOf(n) {
   return "";
 }
 function tierOf(n) {
-  for (const t of ["Expert","Artisan","Master","Supreme","Westfold","Eastemnet","Riddermark"])
+  if (n.includes("Riddermark")) return "Eastemnet";
+  for (const t of ["Expert","Artisan","Master","Supreme","Westfold","Eastemnet"])
     if (n.includes(t)) return t;
   return "";
 }
@@ -508,23 +522,35 @@ function renderResults() {
 function renderCards() {
   const catF  = document.getElementById("catFilter").value;
   const sizeF = document.getElementById("sizeFilter").value;
-  let html = "";
+
+  const groups = new Map();
   for (const r of ALL_RECIPES) {
-    if (catF  && r.cat !== catF) continue;
-    const sz = sizeOf(r.name);
-    if (sizeF && sz !== sizeF) continue;
-    const sel = selected.has(r.name) ? "sel" : "";
-    const badgeCls = r.cat==="Repast" ? "b-repast" : r.cat==="Coffee" ? "b-coffee" : "b-tea";
-    const badgeGlyph = r.cat==="Repast" ? "✦" : r.cat==="Coffee" ? "❖" : "✿";
-    const tier = tierOf(r.name);
-    html += `<div class="card ${sel}" onclick="toggle('${r.name.replace(/'/g,"\\'")}')">
-      <div class="cn">${r.name}</div>
-      <div class="cm">
-        <span class="badge ${badgeCls}">${badgeGlyph} ${r.cat}</span>
-        ${tier ? `<span>${tier}</span>` : ""}
-        <span class="badge b-week">x${r.timesPerWeek}/wk</span>
-      </div>
-    </div>`;
+    if (catF && r.cat !== catF) continue;
+    if (sizeF && sizeOf(r.name) !== sizeF) continue;
+    const key = tierOf(r.name) || (r.cat === 'Tea' ? 'Supreme' : r.cat);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  }
+  const sortedKeys = [...groups.keys()].sort((a, b) => {
+    const ia = TIER_ORDER.indexOf(a), ib = TIER_ORDER.indexOf(b);
+    return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+  });
+
+  let html = "";
+  for (const key of sortedKeys) {
+    html += `<div class="tier-header">${TIER_LABEL[key] || key}</div>`;
+    for (const r of groups.get(key)) {
+      const sel = selected.has(r.name) ? "sel" : "";
+      const badgeCls = r.cat==="Repast" ? "b-repast" : r.cat==="Coffee" ? "b-coffee" : "b-tea";
+      const badgeGlyph = r.cat==="Repast" ? "✦" : r.cat==="Coffee" ? "❖" : "✿";
+      html += `<div class="card ${sel}" onclick="toggle('${r.name.replace(/'/g,"\\'")}')">
+        <div class="cn">${r.name}</div>
+        <div class="cm">
+          <span class="badge ${badgeCls}">${badgeGlyph} ${r.cat}</span>
+          <span class="badge b-week">x${r.timesPerWeek}/wk</span>
+        </div>
+      </div>`;
+    }
   }
   document.getElementById("grid").innerHTML = html;
   renderQuick();
